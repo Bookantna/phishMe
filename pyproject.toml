@@ -20,11 +20,43 @@ dependencies = [
 
 [project.optional-dependencies]
 cloud = ["datasets>=3,<5", "nbformat>=5,<6"]
-dev = ["pytest>=8,<9", "ruff>=0.12,<1"]
+dev = ["httpx>=0.27,<1", "mypy>=1.11,<2", "pytest>=8,<9", "ruff>=0.12,<1"]
+rag = ["faiss-cpu>=1.8,<2", "sentence-transformers>=3,<5"]
+serve = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+slm = [
+  "accelerate>=1.0,<2",
+  "bitsandbytes>=0.43,<1",
+  "peft>=0.13,<1",
+  "torch>=2.3,<3",
+  "transformers>=4.45,<5",
+  "trl>=0.12,<1",
+]
 tree = ["lightgbm>=4,<5"]
+v4 = [
+  "accelerate>=1.0,<2",
+  "bitsandbytes>=0.43,<1",
+  "datasets>=3,<5",
+  "faiss-cpu>=1.8,<2",
+  "fastapi>=0.115,<1",
+  "peft>=0.13,<1",
+  "sentence-transformers>=3,<5",
+  "torch>=2.3,<3",
+  "transformers>=4.45,<5",
+  "trl>=0.12,<1",
+  "uvicorn>=0.30,<1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"phishme.rag" = ["data/*.json"]
+
+[tool.mypy]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
 
 [tool.pytest.ini_options]
 addopts = "-ra"

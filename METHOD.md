@@ -393,3 +393,33 @@ pending full training on the downloaded PhishPedia corpus.
 networked runtime (Hugging Face access). The official PhishLang predictions CSV
 requires a machine with `PHISHLANG_DIR` (clean checkout + 98 MB model). Both are
 pending cloud execution; CLI interfaces are verified with synthetic data locally.
+
+## V4 Extension (Fine-Tuned Small Model + Dual Evidence Store RAG)
+
+V4 builds directly on V3's negative cross-dataset result (`0.40–0.44 AP`,
+`75–96% FPR` when training solely on PhishPedia's two separately published ZIPs)
+while keeping the V3 **Linear Baseline** unchanged for apples-to-apples
+educational comparison. Canonical terms live in [GLOSSARY.md](GLOSSARY.md) and
+architectural trade-offs are recorded in [docs/adr/](docs/adr/).
+
+- **Comparison Ladder** (`ADR-0002`, `ADR-0006`): four rungs scored on identical
+  Leakage-Group-safe splits — `linear_baseline`, `closed_book_ft`, `base_rag`,
+  and `rag_ft`.
+- **Corpus & Anti-Leakage** (`ADR-0004`): PhreshPhish temporal `train` is the
+  primary unified training/validation source (with optional PhishPedia
+  augmentation), while PhreshPhish `test` stays strictly frozen across training,
+  calibration, threshold selection, and the Case Precedent Index.
+- **Dual Evidence Store** (`ADR-0003`, `ADR-0007`): versioned offline Brand
+  Registry (deterministic official-domain ownership + lexical/typosquatting +
+  dense fallback) paired with a read-only embedded SQLite FTS5 + FAISS Case
+  Precedent Index using CPU `BAAI/bge-small-en-v1.5` embeddings and
+  Leave-One-Leakage-Group-Out (LOGO) exclusion during training data creation.
+- **Calibrated Verdict Contract** (`ADR-0005`): continuous `p(phishing) ∈ [0, 1]`
+  derived from validation temperature-calibrated verdict-token logprobs, paired
+  with structured JSON Grounded Rationales, programmatic Evidence Citation
+  verification, and hidden-DOM Prompt-Injection stripping.
+- **Four-Pillar V4 Gates**: (1) paired bootstrap 95% CIs vs. Linear Baseline
+  (+ optional PhishLang CSV), (2) RAG retrieval metrics + automated zero-leakage
+  audit, (3) Valid-JSON `>= 99%`, 100% Citation Faithfulness, and DOM
+  Prompt-Injection resistance, and (4) local resource gates (`<= 7.5 GB` peak
+  VRAM on RTX 4060 Ti 8 GB, `p95 <= 3.0 s` end-to-end latency).

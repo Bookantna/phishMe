@@ -11,10 +11,40 @@
     <p id="eyebrow">phishMe local scan</p>
     <h1 id="status-heading">Checking this page…</h1>
     <p id="status-detail"></p>
+    <p id="fallback-notice" hidden></p>
+    <section id="rationale-section" hidden>
+      <h2>Grounded rationale</h2>
+      <p id="rationale-text"></p>
+      <ul id="citation-list" hidden></ul>
+    </section>
     <dl id="score-details" hidden>
+      <div><dt>Detector</dt><dd id="detector-value"></dd></div>
       <div><dt>Model score</dt><dd id="score-value"></dd></div>
-      <div><dt>Warning threshold</dt><dd id="threshold-value"></dd></div>
+      <div id="threshold-row"><dt>Warning threshold</dt><dd id="threshold-value"></dd></div>
     </dl>
+    <section id="controls">
+      <label class="control-row" for="mode-select">
+        <span>Detector mode</span>
+        <select id="mode-select">
+          <option value="rag_ft">Fine-Tuned RAG Detector (V4)</option>
+          <option value="closed_book_ft">Closed-Book Fine-Tuned Detector</option>
+          <option value="base_rag">Base-Model RAG Detector (Ablation)</option>
+          <option value="linear_baseline">Linear Baseline (V3)</option>
+        </select>
+      </label>
+      <label class="checkbox-row" for="auto-scan-toggle">
+        <input id="auto-scan-toggle" type="checkbox" checked>
+        <span>Auto-scan active tab with local V4</span>
+      </label>
+      <details id="v4-config">
+        <summary>Local V4 service settings (127.0.0.1)</summary>
+        <label class="token-row" for="v4-token">
+          <span>Bearer token</span>
+          <input id="v4-token" type="password" autocomplete="off" placeholder="Paste token from v4-serve">
+        </label>
+        <button id="save-settings" type="button" class="secondary">Save local settings</button>
+      </details>
+    </section>
     <p id="disclaimer">Experimental research model — not a substitute for Chrome Safe Browsing.</p>
     <button id="rescan" type="button" hidden>Scan again</button>
     <p id="rescan-status" role="status" aria-live="polite"></p>

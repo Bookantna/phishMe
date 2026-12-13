@@ -1,35 +1,74 @@
 import { extractDomFeatures } from "../../web/scorer.js";
 import { createPageRecord, shouldRenderWarning } from "./content-core.js";
-import { RESCAN_PAGE, SCAN_PAGE } from "./protocol.js";
+import { extractDomCardFromDocument } from "./dom-card.js";
+import { RESCAN_PAGE, SCAN_PAGE, SCAN_PAGE_V4 } from "./protocol.js";
 
 const HOST_ATTRIBUTE = "data-phishme-warning-host";
+const V4_AUTO_DEBOUNCE_MS = 350;
 let inFlight;
+let v4DebounceTimer;
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type !== RESCAN_PAGE) return false;
-  scanCurrentPage().then(sendResponse, () => sendResponse({ status: "unavailable" }));
+  const trigger = message?.trigger === "auto" ? "auto" : "manual";
+  scanCurrentPage(trigger).then(sendResponse, () => sendResponse({ status: "unavailable" }));
   return true;
 });
 
-scanCurrentPage().catch(() => removeWarning());
+scanCurrentPage("auto").catch(() => removeWarning());
 
-async function scanCurrentPage() {
-  if (inFlight) return inFlight;
-  inFlight = performScan().finally(() => {
+async function scanCurrentPage(trigger = "auto") {
+  if (inFlight && trigger === "auto") return inFlight;
+  inFlight = performScan(trigger).finally(() => {
     inFlight = undefined;
   });
   return inFlight;
 }
 
-async function performScan() {
+async function performScan(trigger = "auto") {
   const record = createPageRecord({
     documentRef: document,
     href: location.href,
     extractFeatures: extractDomFeatures,
   });
-  const result = await chrome.runtime.sendMessage({ type: SCAN_PAGE, record });
-  renderResult(result);
-  return result;
+  // Always run fast local Linear Baseline first for immediate feedback and fallback safety
+  const linearResult = await chrome.runtime.sendMessage({ type: SCAN_PAGE, record });
+  renderResult(linearResult);
+
+  if (trigger === "auto") {
+    scheduleDebouncedV4Scan(record);
+    return linearResult;
+  }
+  return runV4Scan(record, "manual", linearResult);
+}
+
+function scheduleDebouncedV4Scan(record) {
+  if (v4DebounceTimer) clearTimeout(v4DebounceTimer);
+  const targetUrl = location.href;
+  v4DebounceTimer = setTimeout(() => {
+    v4DebounceTimer = undefined;
+    if (location.href !== targetUrl) return;
+    runV4Scan(record, "auto", null).catch(() => {});
+  }, V4_AUTO_DEBOUNCE_MS);
+}
+
+async function runV4Scan(record, trigger, fallbackResult) {
+  try {
+    const domCard = extractDomCardFromDocument(document, location.href, record.dom);
+    const v4Result = await chrome.runtime.sendMessage({
+      type: SCAN_PAGE_V4,
+      record,
+      domCard,
+      trigger,
+    });
+    if (v4Result && v4Result.status && v4Result.url === location.href) {
+      renderResult(v4Result);
+      return v4Result;
+    }
+  } catch {
+    // Local V4 coordinator unavailable; Linear Baseline result already rendered.
+  }
+  return fallbackResult;
 }
 
 function renderResult(result) {

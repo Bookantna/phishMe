@@ -4,13 +4,14 @@ A lightweight phishing detection pipeline built around one question: **does a
 model that looks near-perfect on its own benchmark still work on data it has
 never seen?**
 
-phishMe trains small classifiers on URL and DOM features that a browser can
-compute. Its evaluation is designed to prevent data leakage, and the trained
-linear model runs fully on-device in a Chrome extension.
+phishMe evaluates phishing web pages across a four-rung educational **Comparison Ladder** under strict anti-leakage evaluation:
 
-> **Status:** research prototype. Cross-dataset results show the current
-> models do not generalize (see [Results](#results)). The extension is
-> experimental and is not a substitute for Chrome Safe Browsing.
+1. **Linear Baseline** — the frozen V3 hashed-feature SGD classifier running purely in-browser (retained unchanged for educational comparison)
+2. **Closed-Book Fine-Tuned Detector** — 4-bit QLoRA fine-tuned small language model (`Qwen/Qwen2.5-3B-Instruct`, config-swappable) over **Distilled DOM Cards**
+3. **Base-Model RAG Detector (ablation)** — untuned base SLM augmented with the **Dual Evidence Store**
+4. **Fine-Tuned RAG Detector (primary)** — RAFT-style QLoRA fine-tuned SLM + **Dual Evidence Store** emitting calibrated logit scores, **Verdict Bands**, and **Grounded Rationales** with verified **Evidence Citations**
+
+> **Status:** active V4 research prototype. V3 cross-dataset results showed classical models do not generalize (see [Results](#results)); V4 replaces `tree`/`hybrid` with fine-tuned SLM + RAG while keeping the V3 Linear Baseline intact for apples-to-apples comparison. The extension is experimental and is not a substitute for Chrome Safe Browsing.
 
 ## Highlights
 
@@ -118,7 +119,47 @@ npm run test:extension:e2e           # extension end-to-end tests (headless Chro
 Optional extras: `tree` installs LightGBM, and `cloud` installs Hugging Face
 `datasets` for streaming PhreshPhish.
 
-## Usage
+## V4 Usage (Linear Baseline + Fine-Tuned SLM + RAG)
+
+Install optional V4 extras (`rag`, `slm`, `serve`, or all via `v4`):
+
+```bash
+python -m pip install -e '.[dev,rag,serve]'   # CPU RAG + local FastAPI service
+python -m pip install -e '.[v4]'              # full GPU QLoRA + RAG + local service
+```
+
+Run the V4 workflow end-to-end:
+
+```bash
+# 1. Validate the versioned offline Brand Registry (213 high-target brands)
+python -m phishme v4-brand-validate
+
+# 2. Prepare Leakage-Group-safe splits with Distilled DOM Cards (PhreshPhish or JSONL)
+python -m phishme v4-prepare --phresh-limit 5000 --output artifacts/v4/splits
+
+# 3. Build the read-only Dual Evidence Store (train split only) and run zero-leakage audit
+python -m phishme v4-index --splits-dir artifacts/v4/splits --output artifacts/v4/store
+
+# 4. Train Linear Baseline + closed-book & RAG LoRA adapters (add --dry-run on CPU)
+python -m phishme v4-train --splits-dir artifacts/v4/splits --store-dir artifacts/v4/store --output artifacts/v4/models
+
+# 5. Evaluate all four Comparison Ladder rungs under Four-Pillar V4 gates
+python -m phishme v4-eval --splits-dir artifacts/v4/splits --store-dir artifacts/v4/store --artifacts-dir artifacts/v4/models --output artifacts/v4/eval
+
+# 6. Start the hardened loopback-only FastAPI service for the Chrome extension
+python -m phishme v4-serve --store-dir artifacts/v4/store --artifacts-dir artifacts/v4/models --host 127.0.0.1 --port 8765
+```
+
+| V4 Command | Purpose |
+|------------|---------|
+| `v4-brand-validate` | Validate the offline Brand Registry catalog and print counts/SHA-256 |
+| `v4-prepare` | Build Leakage-Group-safe train/validation/test JSONLs with Distilled DOM Cards |
+| `v4-index` | Build embedded SQLite FTS5 + FAISS Evidence Store (`train` only) and run zero-leakage audit |
+| `v4-train` | Fit V3 Linear Baseline + train `adapter-closed-book` and `adapter-rag` LoRA adapters |
+| `v4-eval` | Run Four-Pillar evaluation (Detection vs. Linear Baseline, Retrieval/Zero-Leakage, Groundedness/Injection, Local VRAM/Latency) |
+| `v4-serve` | Serve local V4 detectors strictly on `127.0.0.1` with bearer-token and Origin hardening |
+
+## Usage (V3 Legacy Pipeline)
 
 Datasets are not included. Download them from their official sources first
 (see [Data and licenses](#data-and-licenses)).
@@ -200,6 +241,8 @@ threshold selection, or tuning.
 
 ## Documentation
 
+- [GLOSSARY.md](GLOSSARY.md): canonical domain vocabulary for phishMe V4
+- [docs/adr/](docs/adr/): Architecture Decision Records (`0001`–`0007`) documenting V4 trade-offs
 - [METHOD.md](METHOD.md): research question, data provenance, split rules, metrics
 - [Cross-dataset design (V3)](docs/superpowers/specs/2026-08-08-phishme-v3-cross-dataset-design.md)
 - [Original pipeline design](docs/superpowers/specs/2026-08-05-phishme-research-pipeline-design.md)

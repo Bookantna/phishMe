@@ -118,6 +118,10 @@ def _build_parser() -> argparse.ArgumentParser:
     v3_browser.add_argument("--output", required=True, type=Path, help="directory for browser-metrics.json")
     v3_browser.set_defaults(func=_cmd_v3_browser)
 
+    from phishme.v4_cli import register_v4_subcommands
+
+    register_v4_subcommands(subparsers)
+
     return parser
 
 

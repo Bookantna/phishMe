@@ -1,7 +1,7 @@
 # Local source material and generated ML artifacts
 dataset/
 paper/
-data/
+/data/
 artifacts/
 checkpoints/
 .cache/

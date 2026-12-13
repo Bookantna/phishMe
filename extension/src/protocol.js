@@ -1,5 +1,8 @@
 export const SCAN_PAGE = "phishme.scan-page";
 export const RESCAN_PAGE = "phishme.rescan-page";
+export const SCAN_PAGE_V4 = "phishme.scan-page-v4";
+export const GET_V4_SETTINGS = "phishme.get-v4-settings";
+export const SET_V4_SETTINGS = "phishme.set-v4-settings";
 export const MAX_URL_CODE_POINTS = 16_384;
 export const MAX_TITLE_CODE_POINTS = 4_096;
 export const MAX_DOM_KEYS = 64;

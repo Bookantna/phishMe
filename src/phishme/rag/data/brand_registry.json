@@ -1,0 +1,4035 @@
+{
+  "schema": "phishme-brand-registry-v1",
+  "brands": [
+    {
+      "brand_id": "brand:abnamro",
+      "name": "ABN AMRO",
+      "category": "banking",
+      "official_domains": [
+        "abnamro.com",
+        "abnamro.nl"
+      ],
+      "aliases": [
+        "abn amro",
+        "abnamro"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "internet bankieren"
+      ]
+    },
+    {
+      "brand_id": "brand:adobe",
+      "name": "Adobe",
+      "category": "saas",
+      "official_domains": [
+        "acrobat.com",
+        "adobe.com"
+      ],
+      "aliases": [
+        "adobe",
+        "adobe cloud",
+        "acrobat",
+        "creative cloud"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "adobe document cloud",
+        "sign in with adobe"
+      ]
+    },
+    {
+      "brand_id": "brand:airbnb",
+      "name": "Airbnb",
+      "category": "travel",
+      "official_domains": [
+        "airbnb.com"
+      ],
+      "aliases": [
+        "airbnb"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "airbnb reservation",
+        "airbnb host"
+      ]
+    },
+    {
+      "brand_id": "brand:alibaba",
+      "name": "Alibaba",
+      "category": "ecommerce",
+      "official_domains": [
+        "alibaba.com",
+        "aliexpress.com"
+      ],
+      "aliases": [
+        "alibaba",
+        "aliexpress"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "alibaba trade assurance",
+        "aliexpress"
+      ]
+    },
+    {
+      "brand_id": "brand:alipay",
+      "name": "Alipay",
+      "category": "payments",
+      "official_domains": [
+        "alipay.com"
+      ],
+      "aliases": [
+        "alipay"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "alipay account"
+      ]
+    },
+    {
+      "brand_id": "brand:allegro",
+      "name": "Allegro",
+      "category": "ecommerce",
+      "official_domains": [
+        "allegro.pl"
+      ],
+      "aliases": [
+        "allegro"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "allegro konto"
+      ]
+    },
+    {
+      "brand_id": "brand:ally",
+      "name": "Ally Bank",
+      "category": "banking",
+      "official_domains": [
+        "ally.com"
+      ],
+      "aliases": [
+        "ally",
+        "ally bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ally online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:amazon",
+      "name": "Amazon",
+      "category": "ecommerce",
+      "official_domains": [
+        "amazon.ca",
+        "amazon.co.jp",
+        "amazon.co.uk",
+        "amazon.com",
+        "amazon.de",
+        "amazon.fr",
+        "amzn.to"
+      ],
+      "aliases": [
+        "amazon",
+        "amazon prime"
+      ],
+      "login_patterns": [
+        "/ap/signin"
+      ],
+      "identity_cues": [
+        "amazon account",
+        "prime membership",
+        "your orders"
+      ]
+    },
+    {
+      "brand_id": "brand:ameli",
+      "name": "Ameli",
+      "category": "government",
+      "official_domains": [
+        "ameli.fr"
+      ],
+      "aliases": [
+        "ameli",
+        "assurance maladie",
+        "carte vitale"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "carte vitale",
+        "compte ameli"
+      ]
+    },
+    {
+      "brand_id": "brand:americanairlines",
+      "name": "American Airlines",
+      "category": "travel",
+      "official_domains": [
+        "aa.com"
+      ],
+      "aliases": [
+        "american airlines",
+        "aadvantage"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "aadvantage"
+      ]
+    },
+    {
+      "brand_id": "brand:americanexpress",
+      "name": "American Express",
+      "category": "payments",
+      "official_domains": [
+        "aexp.com",
+        "americanexpress.com"
+      ],
+      "aliases": [
+        "american express",
+        "amex"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "membership rewards",
+        "amex account"
+      ]
+    },
+    {
+      "brand_id": "brand:anz",
+      "name": "ANZ",
+      "category": "banking",
+      "official_domains": [
+        "anz.com",
+        "anz.com.au"
+      ],
+      "aliases": [
+        "anz",
+        "anz bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "anz internet banking"
+      ]
+    },
+    {
+      "brand_id": "brand:aol",
+      "name": "AOL",
+      "category": "email",
+      "official_domains": [
+        "aol.com"
+      ],
+      "aliases": [
+        "aol",
+        "aol mail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "aol mail",
+        "aol account"
+      ]
+    },
+    {
+      "brand_id": "brand:apple",
+      "name": "Apple",
+      "category": "tech",
+      "official_domains": [
+        "apple.com",
+        "icloud.com",
+        "me.com"
+      ],
+      "aliases": [
+        "apple",
+        "apple id",
+        "icloud",
+        "app store",
+        "itunes"
+      ],
+      "login_patterns": [
+        "/sign-in",
+        "/auth"
+      ],
+      "identity_cues": [
+        "apple id",
+        "icloud account",
+        "find my iphone"
+      ]
+    },
+    {
+      "brand_id": "brand:atlassian",
+      "name": "Atlassian",
+      "category": "saas",
+      "official_domains": [
+        "atlassian.com",
+        "bitbucket.org",
+        "jira.com",
+        "trello.com"
+      ],
+      "aliases": [
+        "atlassian",
+        "jira",
+        "confluence",
+        "bitbucket",
+        "trello"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "atlassian account"
+      ]
+    },
+    {
+      "brand_id": "brand:att",
+      "name": "AT&T",
+      "category": "telecom",
+      "official_domains": [
+        "att.com",
+        "att.net"
+      ],
+      "aliases": [
+        "at&t",
+        "att"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "at&t account",
+        "myatt"
+      ]
+    },
+    {
+      "brand_id": "brand:auspost",
+      "name": "Australia Post",
+      "category": "shipping",
+      "official_domains": [
+        "auspost.com.au"
+      ],
+      "aliases": [
+        "australia post",
+        "auspost"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "auspost tracking"
+      ]
+    },
+    {
+      "brand_id": "brand:aws",
+      "name": "Amazon Web Services",
+      "category": "cloud",
+      "official_domains": [
+        "aws.amazon.com"
+      ],
+      "aliases": [
+        "aws",
+        "amazon web services"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "aws management console",
+        "iam user"
+      ]
+    },
+    {
+      "brand_id": "brand:bangkokbank",
+      "name": "Bangkok Bank",
+      "category": "banking",
+      "official_domains": [
+        "bangkokbank.com"
+      ],
+      "aliases": [
+        "bangkok bank",
+        "bualuang"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "bualuang ibanking"
+      ]
+    },
+    {
+      "brand_id": "brand:bankofamerica",
+      "name": "Bank of America",
+      "category": "banking",
+      "official_domains": [
+        "bankofamerica.com",
+        "bofa.com"
+      ],
+      "aliases": [
+        "bank of america",
+        "bofa"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "online banking",
+        "bank of america"
+      ]
+    },
+    {
+      "brand_id": "brand:barclays",
+      "name": "Barclays",
+      "category": "banking",
+      "official_domains": [
+        "barclaycardus.com",
+        "barclays.co.uk",
+        "barclays.com"
+      ],
+      "aliases": [
+        "barclays",
+        "barclaycard"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "barclays online banking",
+        "pinsentry"
+      ]
+    },
+    {
+      "brand_id": "brand:bbva",
+      "name": "BBVA",
+      "category": "banking",
+      "official_domains": [
+        "bbva.com",
+        "bbva.es",
+        "bbva.mx"
+      ],
+      "aliases": [
+        "bbva"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "bbva net"
+      ]
+    },
+    {
+      "brand_id": "brand:bell",
+      "name": "Bell Canada",
+      "category": "telecom",
+      "official_domains": [
+        "bell.ca"
+      ],
+      "aliases": [
+        "bell canada",
+        "bell.ca"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "mybell"
+      ]
+    },
+    {
+      "brand_id": "brand:bestbuy",
+      "name": "Best Buy",
+      "category": "ecommerce",
+      "official_domains": [
+        "bestbuy.com"
+      ],
+      "aliases": [
+        "best buy",
+        "bestbuy"
+      ],
+      "login_patterns": [
+        "/identity/signin"
+      ],
+      "identity_cues": [
+        "best buy account",
+        "geek squad"
+      ]
+    },
+    {
+      "brand_id": "brand:binance",
+      "name": "Binance",
+      "category": "crypto",
+      "official_domains": [
+        "binance.com",
+        "binance.us"
+      ],
+      "aliases": [
+        "binance"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "binance account",
+        "binance exchange"
+      ]
+    },
+    {
+      "brand_id": "brand:blizzard",
+      "name": "Battle.net",
+      "category": "gaming",
+      "official_domains": [
+        "battle.net",
+        "blizzard.com"
+      ],
+      "aliases": [
+        "battle.net",
+        "blizzard"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "battle.net account"
+      ]
+    },
+    {
+      "brand_id": "brand:blockchain",
+      "name": "Blockchain.com",
+      "category": "crypto",
+      "official_domains": [
+        "blockchain.com"
+      ],
+      "aliases": [
+        "blockchain.com",
+        "blockchain wallet"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "blockchain wallet"
+      ]
+    },
+    {
+      "brand_id": "brand:bmo",
+      "name": "BMO",
+      "category": "banking",
+      "official_domains": [
+        "bmo.com"
+      ],
+      "aliases": [
+        "bmo",
+        "bank of montreal"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "bmo online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:bnpparibas",
+      "name": "BNP Paribas",
+      "category": "banking",
+      "official_domains": [
+        "bnpparibas.com",
+        "mabanque.bnpparibas"
+      ],
+      "aliases": [
+        "bnp paribas",
+        "bnpparibas"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ma banque",
+        "bnp paribas"
+      ]
+    },
+    {
+      "brand_id": "brand:booking",
+      "name": "Booking.com",
+      "category": "travel",
+      "official_domains": [
+        "booking.com"
+      ],
+      "aliases": [
+        "booking.com",
+        "booking"
+      ],
+      "login_patterns": [
+        "/sign-in"
+      ],
+      "identity_cues": [
+        "booking extranet",
+        "reservation verification"
+      ]
+    },
+    {
+      "brand_id": "brand:box",
+      "name": "Box",
+      "category": "cloud",
+      "official_domains": [
+        "box.com"
+      ],
+      "aliases": [
+        "box cloud",
+        "box.com"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "box shared file"
+      ]
+    },
+    {
+      "brand_id": "brand:bradesco",
+      "name": "Bradesco",
+      "category": "banking",
+      "official_domains": [
+        "bradesco.com.br"
+      ],
+      "aliases": [
+        "bradesco"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "internet banking bradesco"
+      ]
+    },
+    {
+      "brand_id": "brand:bt",
+      "name": "BT",
+      "category": "telecom",
+      "official_domains": [
+        "bt.com"
+      ],
+      "aliases": [
+        "bt",
+        "british telecom",
+        "bt mail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "bt id",
+        "bt mail"
+      ]
+    },
+    {
+      "brand_id": "brand:bybit",
+      "name": "Bybit",
+      "category": "crypto",
+      "official_domains": [
+        "bybit.com"
+      ],
+      "aliases": [
+        "bybit"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "bybit account"
+      ]
+    },
+    {
+      "brand_id": "brand:canadapost",
+      "name": "Canada Post",
+      "category": "shipping",
+      "official_domains": [
+        "canadapost-postescanada.ca",
+        "canadapost.ca"
+      ],
+      "aliases": [
+        "canada post",
+        "postes canada"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "canada post delivery"
+      ]
+    },
+    {
+      "brand_id": "brand:canva",
+      "name": "Canva",
+      "category": "saas",
+      "official_domains": [
+        "canva.com"
+      ],
+      "aliases": [
+        "canva"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "canva design"
+      ]
+    },
+    {
+      "brand_id": "brand:capitalone",
+      "name": "Capital One",
+      "category": "banking",
+      "official_domains": [
+        "capitalone.com"
+      ],
+      "aliases": [
+        "capital one",
+        "capitalone"
+      ],
+      "login_patterns": [
+        "/sign-in"
+      ],
+      "identity_cues": [
+        "capital one account",
+        "what is in your wallet"
+      ]
+    },
+    {
+      "brand_id": "brand:cashapp",
+      "name": "Cash App",
+      "category": "payments",
+      "official_domains": [
+        "cash.app"
+      ],
+      "aliases": [
+        "cash app",
+        "cashapp"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "cash app",
+        "cashtag"
+      ]
+    },
+    {
+      "brand_id": "brand:chase",
+      "name": "Chase",
+      "category": "banking",
+      "official_domains": [
+        "chase.com",
+        "jpmorganchase.com"
+      ],
+      "aliases": [
+        "chase",
+        "jpmorgan chase",
+        "chase bank"
+      ],
+      "login_patterns": [
+        "/web/auth/dashboard"
+      ],
+      "identity_cues": [
+        "chase online",
+        "chase banking"
+      ]
+    },
+    {
+      "brand_id": "brand:cibc",
+      "name": "CIBC",
+      "category": "banking",
+      "official_domains": [
+        "cibc.com"
+      ],
+      "aliases": [
+        "cibc"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "cibc online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:citibank",
+      "name": "Citibank",
+      "category": "banking",
+      "official_domains": [
+        "citi.com",
+        "citibank.com"
+      ],
+      "aliases": [
+        "citi",
+        "citibank",
+        "citigroup"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "citi online",
+        "citibank account"
+      ]
+    },
+    {
+      "brand_id": "brand:cloudflare",
+      "name": "Cloudflare",
+      "category": "cloud",
+      "official_domains": [
+        "cloudflare.com"
+      ],
+      "aliases": [
+        "cloudflare"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "cloudflare dashboard"
+      ]
+    },
+    {
+      "brand_id": "brand:coinbase",
+      "name": "Coinbase",
+      "category": "crypto",
+      "official_domains": [
+        "coinbase.com"
+      ],
+      "aliases": [
+        "coinbase"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "coinbase account",
+        "coinbase wallet"
+      ]
+    },
+    {
+      "brand_id": "brand:commbank",
+      "name": "Commonwealth Bank",
+      "category": "banking",
+      "official_domains": [
+        "commbank.com.au"
+      ],
+      "aliases": [
+        "commbank",
+        "commonwealth bank",
+        "netbank"
+      ],
+      "login_patterns": [
+        "/netbank"
+      ],
+      "identity_cues": [
+        "netbank",
+        "commbank"
+      ]
+    },
+    {
+      "brand_id": "brand:commerzbank",
+      "name": "Commerzbank",
+      "category": "banking",
+      "official_domains": [
+        "commerzbank.de"
+      ],
+      "aliases": [
+        "commerzbank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "commerzbank online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:costco",
+      "name": "Costco",
+      "category": "ecommerce",
+      "official_domains": [
+        "costco.com"
+      ],
+      "aliases": [
+        "costco"
+      ],
+      "login_patterns": [
+        "/logon"
+      ],
+      "identity_cues": [
+        "costco membership"
+      ]
+    },
+    {
+      "brand_id": "brand:cpanel",
+      "name": "cPanel",
+      "category": "saas",
+      "official_domains": [
+        "cpanel.com",
+        "cpanel.net"
+      ],
+      "aliases": [
+        "cpanel",
+        "webmail cpanel"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "cpanel webmail"
+      ]
+    },
+    {
+      "brand_id": "brand:cra_ca",
+      "name": "Canada Revenue Agency",
+      "category": "government",
+      "official_domains": [
+        "canada.ca"
+      ],
+      "aliases": [
+        "canada revenue agency",
+        "cra"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "cra my account",
+        "interac tax refund"
+      ]
+    },
+    {
+      "brand_id": "brand:creditagricole",
+      "name": "Credit Agricole",
+      "category": "banking",
+      "official_domains": [
+        "credit-agricole.fr"
+      ],
+      "aliases": [
+        "credit agricole",
+        "crédit agricole"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "credit agricole"
+      ]
+    },
+    {
+      "brand_id": "brand:cryptocom",
+      "name": "Crypto.com",
+      "category": "crypto",
+      "official_domains": [
+        "crypto.com"
+      ],
+      "aliases": [
+        "crypto.com"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "crypto.com app"
+      ]
+    },
+    {
+      "brand_id": "brand:dbs",
+      "name": "DBS Bank",
+      "category": "banking",
+      "official_domains": [
+        "dbs.com",
+        "dbs.com.sg"
+      ],
+      "aliases": [
+        "dbs",
+        "dbs bank",
+        "posb"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "digibank",
+        "dbs ibanking"
+      ]
+    },
+    {
+      "brand_id": "brand:delta",
+      "name": "Delta Air Lines",
+      "category": "travel",
+      "official_domains": [
+        "delta.com"
+      ],
+      "aliases": [
+        "delta",
+        "delta air lines",
+        "skymiles"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "skymiles"
+      ]
+    },
+    {
+      "brand_id": "brand:deutschebank",
+      "name": "Deutsche Bank",
+      "category": "banking",
+      "official_domains": [
+        "db.com",
+        "deutsche-bank.de"
+      ],
+      "aliases": [
+        "deutsche bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "deutsche bank online"
+      ]
+    },
+    {
+      "brand_id": "brand:dhl",
+      "name": "DHL",
+      "category": "shipping",
+      "official_domains": [
+        "dhl.com",
+        "dhl.de"
+      ],
+      "aliases": [
+        "dhl",
+        "dhl express"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "dhl express",
+        "track your shipment",
+        "customs fee"
+      ]
+    },
+    {
+      "brand_id": "brand:digitalocean",
+      "name": "DigitalOcean",
+      "category": "cloud",
+      "official_domains": [
+        "digitalocean.com"
+      ],
+      "aliases": [
+        "digitalocean",
+        "digital ocean"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "digitalocean cloud"
+      ]
+    },
+    {
+      "brand_id": "brand:discord",
+      "name": "Discord",
+      "category": "social",
+      "official_domains": [
+        "discord.com",
+        "discordapp.com"
+      ],
+      "aliases": [
+        "discord"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "discord nitro",
+        "discord login"
+      ]
+    },
+    {
+      "brand_id": "brand:discover",
+      "name": "Discover",
+      "category": "payments",
+      "official_domains": [
+        "discover.com"
+      ],
+      "aliases": [
+        "discover",
+        "discover card"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "discover card",
+        "cashback bonus"
+      ]
+    },
+    {
+      "brand_id": "brand:disneyplus",
+      "name": "Disney+",
+      "category": "streaming",
+      "official_domains": [
+        "disney.com",
+        "disneyplus.com"
+      ],
+      "aliases": [
+        "disney+",
+        "disney plus"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "disney+ subscription"
+      ]
+    },
+    {
+      "brand_id": "brand:docusign",
+      "name": "DocuSign",
+      "category": "saas",
+      "official_domains": [
+        "docusign.com",
+        "docusign.net"
+      ],
+      "aliases": [
+        "docusign",
+        "docu sign"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "review document",
+        "docusign envelope"
+      ]
+    },
+    {
+      "brand_id": "brand:dpd",
+      "name": "DPD",
+      "category": "shipping",
+      "official_domains": [
+        "dpd.co.uk",
+        "dpd.com",
+        "dpd.de"
+      ],
+      "aliases": [
+        "dpd",
+        "dpd parcel"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "dpd delivery"
+      ]
+    },
+    {
+      "brand_id": "brand:dropbox",
+      "name": "Dropbox",
+      "category": "cloud",
+      "official_domains": [
+        "dropbox.com",
+        "dropboxusercontent.com"
+      ],
+      "aliases": [
+        "dropbox"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "shared file",
+        "dropbox account"
+      ]
+    },
+    {
+      "brand_id": "brand:ea",
+      "name": "Electronic Arts",
+      "category": "gaming",
+      "official_domains": [
+        "ea.com"
+      ],
+      "aliases": [
+        "electronic arts",
+        "ea sports",
+        "origin"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ea account"
+      ]
+    },
+    {
+      "brand_id": "brand:ebay",
+      "name": "eBay",
+      "category": "ecommerce",
+      "official_domains": [
+        "ebay.co.uk",
+        "ebay.com",
+        "ebay.de"
+      ],
+      "aliases": [
+        "ebay"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "ebay account",
+        "buy it now"
+      ]
+    },
+    {
+      "brand_id": "brand:epicgames",
+      "name": "Epic Games",
+      "category": "gaming",
+      "official_domains": [
+        "epicgames.com"
+      ],
+      "aliases": [
+        "epic games",
+        "fortnite"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "epic games account"
+      ]
+    },
+    {
+      "brand_id": "brand:etoro",
+      "name": "eToro",
+      "category": "crypto",
+      "official_domains": [
+        "etoro.com"
+      ],
+      "aliases": [
+        "etoro"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "etoro trading"
+      ]
+    },
+    {
+      "brand_id": "brand:etsy",
+      "name": "Etsy",
+      "category": "ecommerce",
+      "official_domains": [
+        "etsy.com"
+      ],
+      "aliases": [
+        "etsy"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "etsy shop",
+        "etsy seller"
+      ]
+    },
+    {
+      "brand_id": "brand:evri",
+      "name": "Evri",
+      "category": "shipping",
+      "official_domains": [
+        "evri.com"
+      ],
+      "aliases": [
+        "evri",
+        "hermes parcel"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "evri parcel"
+      ]
+    },
+    {
+      "brand_id": "brand:facebook",
+      "name": "Facebook",
+      "category": "social",
+      "official_domains": [
+        "facebook.com",
+        "fb.com",
+        "meta.com"
+      ],
+      "aliases": [
+        "facebook",
+        "meta business",
+        "messenger"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "facebook account",
+        "meta business suite",
+        "page restriction"
+      ]
+    },
+    {
+      "brand_id": "brand:fedex",
+      "name": "FedEx",
+      "category": "shipping",
+      "official_domains": [
+        "fedex.com"
+      ],
+      "aliases": [
+        "fedex",
+        "federal express"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "fedex tracking",
+        "delivery attempt"
+      ]
+    },
+    {
+      "brand_id": "brand:fidelity",
+      "name": "Fidelity",
+      "category": "banking",
+      "official_domains": [
+        "fidelity.com"
+      ],
+      "aliases": [
+        "fidelity",
+        "fidelity investments"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "fidelity netbenefits",
+        "brokerage account"
+      ]
+    },
+    {
+      "brand_id": "brand:figma",
+      "name": "Figma",
+      "category": "saas",
+      "official_domains": [
+        "figma.com"
+      ],
+      "aliases": [
+        "figma"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "figma file"
+      ]
+    },
+    {
+      "brand_id": "brand:freefr",
+      "name": "Free",
+      "category": "telecom",
+      "official_domains": [
+        "free.fr"
+      ],
+      "aliases": [
+        "free mobile",
+        "freebox"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "espace abonne free"
+      ]
+    },
+    {
+      "brand_id": "brand:github",
+      "name": "GitHub",
+      "category": "tech",
+      "official_domains": [
+        "github.com",
+        "githubusercontent.com"
+      ],
+      "aliases": [
+        "github"
+      ],
+      "login_patterns": [
+        "/login",
+        "/session"
+      ],
+      "identity_cues": [
+        "sign in to github",
+        "github repository"
+      ]
+    },
+    {
+      "brand_id": "brand:gitlab",
+      "name": "GitLab",
+      "category": "tech",
+      "official_domains": [
+        "gitlab.com"
+      ],
+      "aliases": [
+        "gitlab"
+      ],
+      "login_patterns": [
+        "/users/sign_in"
+      ],
+      "identity_cues": [
+        "gitlab account"
+      ]
+    },
+    {
+      "brand_id": "brand:gmx",
+      "name": "GMX",
+      "category": "email",
+      "official_domains": [
+        "gmx.com",
+        "gmx.de",
+        "gmx.net"
+      ],
+      "aliases": [
+        "gmx",
+        "gmx mail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "gmx freemail"
+      ]
+    },
+    {
+      "brand_id": "brand:godaddy",
+      "name": "GoDaddy",
+      "category": "cloud",
+      "official_domains": [
+        "godaddy.com"
+      ],
+      "aliases": [
+        "godaddy",
+        "go daddy"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "godaddy domain",
+        "godaddy account"
+      ]
+    },
+    {
+      "brand_id": "brand:google",
+      "name": "Google",
+      "category": "tech",
+      "official_domains": [
+        "accounts.google.com",
+        "gmail.com",
+        "google.com",
+        "googleapis.com",
+        "gstatic.com"
+      ],
+      "aliases": [
+        "google",
+        "gmail",
+        "google drive",
+        "google workspace"
+      ],
+      "login_patterns": [
+        "/signin",
+        "/servicelogin"
+      ],
+      "identity_cues": [
+        "sign in with google",
+        "google account",
+        "gmail inbox"
+      ]
+    },
+    {
+      "brand_id": "brand:grab",
+      "name": "Grab",
+      "category": "payments",
+      "official_domains": [
+        "grab.com"
+      ],
+      "aliases": [
+        "grab",
+        "grabpay"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "grabpay",
+        "grab account"
+      ]
+    },
+    {
+      "brand_id": "brand:halifax",
+      "name": "Halifax",
+      "category": "banking",
+      "official_domains": [
+        "halifax-online.co.uk",
+        "halifax.co.uk"
+      ],
+      "aliases": [
+        "halifax"
+      ],
+      "login_patterns": [
+        "/logon"
+      ],
+      "identity_cues": [
+        "halifax online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:hdfc",
+      "name": "HDFC Bank",
+      "category": "banking",
+      "official_domains": [
+        "hdfcbank.com"
+      ],
+      "aliases": [
+        "hdfc",
+        "hdfc bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "hdfc netbanking"
+      ]
+    },
+    {
+      "brand_id": "brand:heroku",
+      "name": "Heroku",
+      "category": "cloud",
+      "official_domains": [
+        "heroku.com"
+      ],
+      "aliases": [
+        "heroku"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "heroku dashboard"
+      ]
+    },
+    {
+      "brand_id": "brand:hmrc",
+      "name": "HM Revenue & Customs",
+      "category": "government",
+      "official_domains": [
+        "gov.uk"
+      ],
+      "aliases": [
+        "hmrc",
+        "gov.uk",
+        "dvla"
+      ],
+      "login_patterns": [
+        "/sign-in"
+      ],
+      "identity_cues": [
+        "government gateway",
+        "tax rebate"
+      ]
+    },
+    {
+      "brand_id": "brand:homedepot",
+      "name": "The Home Depot",
+      "category": "ecommerce",
+      "official_domains": [
+        "homedepot.com"
+      ],
+      "aliases": [
+        "home depot",
+        "homedepot"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "home depot account"
+      ]
+    },
+    {
+      "brand_id": "brand:hsbc",
+      "name": "HSBC",
+      "category": "banking",
+      "official_domains": [
+        "hsbc.co.uk",
+        "hsbc.com",
+        "us.hsbc.com"
+      ],
+      "aliases": [
+        "hsbc",
+        "hsbc bank"
+      ],
+      "login_patterns": [
+        "/security"
+      ],
+      "identity_cues": [
+        "hsbc online banking",
+        "digital secure key"
+      ]
+    },
+    {
+      "brand_id": "brand:hulu",
+      "name": "Hulu",
+      "category": "streaming",
+      "official_domains": [
+        "hulu.com"
+      ],
+      "aliases": [
+        "hulu"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "hulu subscription"
+      ]
+    },
+    {
+      "brand_id": "brand:icici",
+      "name": "ICICI Bank",
+      "category": "banking",
+      "official_domains": [
+        "icicibank.com"
+      ],
+      "aliases": [
+        "icici",
+        "icici bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "icici internet banking"
+      ]
+    },
+    {
+      "brand_id": "brand:ikea",
+      "name": "IKEA",
+      "category": "ecommerce",
+      "official_domains": [
+        "ikea.com"
+      ],
+      "aliases": [
+        "ikea"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ikea family"
+      ]
+    },
+    {
+      "brand_id": "brand:impots_fr",
+      "name": "Impots.gouv.fr",
+      "category": "government",
+      "official_domains": [
+        "impots.gouv.fr"
+      ],
+      "aliases": [
+        "impots",
+        "dgfip"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "espace particulier"
+      ]
+    },
+    {
+      "brand_id": "brand:ing",
+      "name": "ING",
+      "category": "banking",
+      "official_domains": [
+        "ing.com",
+        "ing.com.au",
+        "ing.de",
+        "ing.nl"
+      ],
+      "aliases": [
+        "ing bank",
+        "ing direct"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ing online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:instagram",
+      "name": "Instagram",
+      "category": "social",
+      "official_domains": [
+        "instagram.com"
+      ],
+      "aliases": [
+        "instagram"
+      ],
+      "login_patterns": [
+        "/accounts/login"
+      ],
+      "identity_cues": [
+        "instagram account",
+        "copyright infringement",
+        "blue badge"
+      ]
+    },
+    {
+      "brand_id": "brand:intuit",
+      "name": "Intuit QuickBooks",
+      "category": "saas",
+      "official_domains": [
+        "intuit.com",
+        "quickbooks.intuit.com",
+        "turbotax.intuit.com"
+      ],
+      "aliases": [
+        "intuit",
+        "quickbooks",
+        "turbotax"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "intuit account",
+        "quickbooks online"
+      ]
+    },
+    {
+      "brand_id": "brand:ionos",
+      "name": "IONOS",
+      "category": "cloud",
+      "official_domains": [
+        "1and1.com",
+        "ionos.com",
+        "ionos.de"
+      ],
+      "aliases": [
+        "ionos",
+        "1&1"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ionos webmail",
+        "ionos control panel"
+      ]
+    },
+    {
+      "brand_id": "brand:irs",
+      "name": "IRS",
+      "category": "government",
+      "official_domains": [
+        "irs.gov"
+      ],
+      "aliases": [
+        "irs",
+        "internal revenue service"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "tax refund",
+        "irs account"
+      ]
+    },
+    {
+      "brand_id": "brand:itau",
+      "name": "Itau",
+      "category": "banking",
+      "official_domains": [
+        "itau.com.br"
+      ],
+      "aliases": [
+        "itau",
+        "itaú"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "itau bankline"
+      ]
+    },
+    {
+      "brand_id": "brand:japanpost",
+      "name": "Japan Post",
+      "category": "shipping",
+      "official_domains": [
+        "japanpost.jp",
+        "post.japanpost.jp"
+      ],
+      "aliases": [
+        "japan post"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "japan post delivery"
+      ]
+    },
+    {
+      "brand_id": "brand:kakao",
+      "name": "Kakao",
+      "category": "social",
+      "official_domains": [
+        "kakao.com",
+        "kakaocorp.com"
+      ],
+      "aliases": [
+        "kakao",
+        "kakaotalk"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "kakao account"
+      ]
+    },
+    {
+      "brand_id": "brand:kasikornbank",
+      "name": "Kasikornbank",
+      "category": "banking",
+      "official_domains": [
+        "kasikornbank.com"
+      ],
+      "aliases": [
+        "kasikornbank",
+        "kbank",
+        "k plus"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "k-cyber",
+        "kasikornbank"
+      ]
+    },
+    {
+      "brand_id": "brand:klarna",
+      "name": "Klarna",
+      "category": "payments",
+      "official_domains": [
+        "klarna.com"
+      ],
+      "aliases": [
+        "klarna"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "pay in 4",
+        "klarna account"
+      ]
+    },
+    {
+      "brand_id": "brand:kraken",
+      "name": "Kraken",
+      "category": "crypto",
+      "official_domains": [
+        "kraken.com"
+      ],
+      "aliases": [
+        "kraken"
+      ],
+      "login_patterns": [
+        "/sign-in"
+      ],
+      "identity_cues": [
+        "kraken exchange"
+      ]
+    },
+    {
+      "brand_id": "brand:kucoin",
+      "name": "KuCoin",
+      "category": "crypto",
+      "official_domains": [
+        "kucoin.com"
+      ],
+      "aliases": [
+        "kucoin"
+      ],
+      "login_patterns": [
+        "/ucenter/signin"
+      ],
+      "identity_cues": [
+        "kucoin exchange"
+      ]
+    },
+    {
+      "brand_id": "brand:laposte",
+      "name": "La Poste",
+      "category": "shipping",
+      "official_domains": [
+        "laposte.fr",
+        "laposte.net"
+      ],
+      "aliases": [
+        "la poste",
+        "colissimo"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "colissimo",
+        "la poste"
+      ]
+    },
+    {
+      "brand_id": "brand:lazada",
+      "name": "Lazada",
+      "category": "ecommerce",
+      "official_domains": [
+        "lazada.co.th",
+        "lazada.com",
+        "lazada.sg"
+      ],
+      "aliases": [
+        "lazada"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "lazada account"
+      ]
+    },
+    {
+      "brand_id": "brand:ledger",
+      "name": "Ledger",
+      "category": "crypto",
+      "official_domains": [
+        "ledger.com"
+      ],
+      "aliases": [
+        "ledger",
+        "ledger live"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ledger live",
+        "24-word recovery phrase"
+      ]
+    },
+    {
+      "brand_id": "brand:linkedin",
+      "name": "LinkedIn",
+      "category": "social",
+      "official_domains": [
+        "linkedin.com"
+      ],
+      "aliases": [
+        "linkedin"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "linkedin account",
+        "linkedin messages"
+      ]
+    },
+    {
+      "brand_id": "brand:lloyds",
+      "name": "Lloyds Bank",
+      "category": "banking",
+      "official_domains": [
+        "lloydsbank.co.uk",
+        "lloydsbank.com"
+      ],
+      "aliases": [
+        "lloyds",
+        "lloyds bank"
+      ],
+      "login_patterns": [
+        "/logon"
+      ],
+      "identity_cues": [
+        "lloyds internet banking"
+      ]
+    },
+    {
+      "brand_id": "brand:mailru",
+      "name": "Mail.ru",
+      "category": "email",
+      "official_domains": [
+        "mail.ru"
+      ],
+      "aliases": [
+        "mail.ru",
+        "mailru"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "mail.ru inbox"
+      ]
+    },
+    {
+      "brand_id": "brand:mastercard",
+      "name": "Mastercard",
+      "category": "payments",
+      "official_domains": [
+        "mastercard.com",
+        "mastercard.us"
+      ],
+      "aliases": [
+        "mastercard",
+        "id check"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "mastercard identity check",
+        "priceless"
+      ]
+    },
+    {
+      "brand_id": "brand:mercadolibre",
+      "name": "Mercado Libre",
+      "category": "ecommerce",
+      "official_domains": [
+        "mercadolibre.com",
+        "mercadolivre.com.br",
+        "mercadopago.com"
+      ],
+      "aliases": [
+        "mercado libre",
+        "mercado livre",
+        "mercado pago"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "mercado libre",
+        "mercado pago"
+      ]
+    },
+    {
+      "brand_id": "brand:metamask",
+      "name": "MetaMask",
+      "category": "crypto",
+      "official_domains": [
+        "metamask.io"
+      ],
+      "aliases": [
+        "metamask",
+        "meta mask"
+      ],
+      "login_patterns": [
+        "/unlock"
+      ],
+      "identity_cues": [
+        "secret recovery phrase",
+        "metamask wallet"
+      ]
+    },
+    {
+      "brand_id": "brand:microsoft",
+      "name": "Microsoft",
+      "category": "tech",
+      "official_domains": [
+        "live.com",
+        "microsoft.com",
+        "microsoftonline.com",
+        "office.com",
+        "office365.com",
+        "onedrive.com",
+        "outlook.com",
+        "sharepoint.com"
+      ],
+      "aliases": [
+        "microsoft",
+        "office 365",
+        "microsoft 365",
+        "outlook",
+        "onedrive",
+        "sharepoint",
+        "azure"
+      ],
+      "login_patterns": [
+        "/login",
+        "/oauth2"
+      ],
+      "identity_cues": [
+        "sign in to your microsoft account",
+        "microsoft 365",
+        "outlook web"
+      ]
+    },
+    {
+      "brand_id": "brand:monzo",
+      "name": "Monzo",
+      "category": "banking",
+      "official_domains": [
+        "monzo.com"
+      ],
+      "aliases": [
+        "monzo"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "monzo bank",
+        "hot coral"
+      ]
+    },
+    {
+      "brand_id": "brand:mufg",
+      "name": "MUFG Bank",
+      "category": "banking",
+      "official_domains": [
+        "bk.mufg.jp",
+        "mufg.jp"
+      ],
+      "aliases": [
+        "mufg",
+        "mitsubishi ufj"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "mufg direct"
+      ]
+    },
+    {
+      "brand_id": "brand:mygov_au",
+      "name": "myGov Australia",
+      "category": "government",
+      "official_domains": [
+        "ato.gov.au",
+        "my.gov.au"
+      ],
+      "aliases": [
+        "mygov",
+        "australian taxation office"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "mygov account",
+        "ato refund"
+      ]
+    },
+    {
+      "brand_id": "brand:nab",
+      "name": "NAB",
+      "category": "banking",
+      "official_domains": [
+        "nab.com.au"
+      ],
+      "aliases": [
+        "nab",
+        "national australia bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "nab internet banking"
+      ]
+    },
+    {
+      "brand_id": "brand:namecheap",
+      "name": "Namecheap",
+      "category": "cloud",
+      "official_domains": [
+        "namecheap.com"
+      ],
+      "aliases": [
+        "namecheap"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "namecheap domain"
+      ]
+    },
+    {
+      "brand_id": "brand:natwest",
+      "name": "NatWest",
+      "category": "banking",
+      "official_domains": [
+        "natwest.com"
+      ],
+      "aliases": [
+        "natwest",
+        "national westminster"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "natwest online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:naver",
+      "name": "Naver",
+      "category": "tech",
+      "official_domains": [
+        "naver.com"
+      ],
+      "aliases": [
+        "naver",
+        "naver mail"
+      ],
+      "login_patterns": [
+        "/nidlogin"
+      ],
+      "identity_cues": [
+        "naver id"
+      ]
+    },
+    {
+      "brand_id": "brand:navyfederal",
+      "name": "Navy Federal",
+      "category": "banking",
+      "official_domains": [
+        "navyfederal.org"
+      ],
+      "aliases": [
+        "navy federal",
+        "nfcu"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "navy federal credit union"
+      ]
+    },
+    {
+      "brand_id": "brand:netflix",
+      "name": "Netflix",
+      "category": "streaming",
+      "official_domains": [
+        "netflix.com"
+      ],
+      "aliases": [
+        "netflix"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "netflix membership",
+        "update payment",
+        "account on hold"
+      ]
+    },
+    {
+      "brand_id": "brand:nintendo",
+      "name": "Nintendo",
+      "category": "gaming",
+      "official_domains": [
+        "nintendo.co.jp",
+        "nintendo.com"
+      ],
+      "aliases": [
+        "nintendo"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "nintendo account"
+      ]
+    },
+    {
+      "brand_id": "brand:notion",
+      "name": "Notion",
+      "category": "saas",
+      "official_domains": [
+        "notion.site",
+        "notion.so"
+      ],
+      "aliases": [
+        "notion"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "notion workspace"
+      ]
+    },
+    {
+      "brand_id": "brand:nttdocomo",
+      "name": "NTT Docomo",
+      "category": "telecom",
+      "official_domains": [
+        "docomo.ne.jp"
+      ],
+      "aliases": [
+        "docomo",
+        "d account"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "d account"
+      ]
+    },
+    {
+      "brand_id": "brand:ocbc",
+      "name": "OCBC Bank",
+      "category": "banking",
+      "official_domains": [
+        "ocbc.com"
+      ],
+      "aliases": [
+        "ocbc",
+        "ocbc bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ocbc internet banking"
+      ]
+    },
+    {
+      "brand_id": "brand:okta",
+      "name": "Okta",
+      "category": "saas",
+      "official_domains": [
+        "okta.com"
+      ],
+      "aliases": [
+        "okta",
+        "okta verify"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "okta single sign-on"
+      ]
+    },
+    {
+      "brand_id": "brand:okx",
+      "name": "OKX",
+      "category": "crypto",
+      "official_domains": [
+        "okx.com"
+      ],
+      "aliases": [
+        "okx",
+        "okex"
+      ],
+      "login_patterns": [
+        "/account/login"
+      ],
+      "identity_cues": [
+        "okx exchange"
+      ]
+    },
+    {
+      "brand_id": "brand:openai",
+      "name": "OpenAI",
+      "category": "tech",
+      "official_domains": [
+        "chatgpt.com",
+        "openai.com"
+      ],
+      "aliases": [
+        "openai",
+        "chatgpt"
+      ],
+      "login_patterns": [
+        "/auth/login"
+      ],
+      "identity_cues": [
+        "chatgpt account",
+        "openai api"
+      ]
+    },
+    {
+      "brand_id": "brand:optus",
+      "name": "Optus",
+      "category": "telecom",
+      "official_domains": [
+        "optus.com.au"
+      ],
+      "aliases": [
+        "optus"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "my optus"
+      ]
+    },
+    {
+      "brand_id": "brand:orange",
+      "name": "Orange",
+      "category": "telecom",
+      "official_domains": [
+        "orange.com",
+        "orange.fr"
+      ],
+      "aliases": [
+        "orange",
+        "orange mail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "espace client orange"
+      ]
+    },
+    {
+      "brand_id": "brand:ovhcloud",
+      "name": "OVHcloud",
+      "category": "cloud",
+      "official_domains": [
+        "ovh.com",
+        "ovhcloud.com"
+      ],
+      "aliases": [
+        "ovh",
+        "ovhcloud"
+      ],
+      "login_patterns": [
+        "/auth"
+      ],
+      "identity_cues": [
+        "ovh manager"
+      ]
+    },
+    {
+      "brand_id": "brand:payoneer",
+      "name": "Payoneer",
+      "category": "payments",
+      "official_domains": [
+        "payoneer.com"
+      ],
+      "aliases": [
+        "payoneer"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "payoneer account",
+        "global payments"
+      ]
+    },
+    {
+      "brand_id": "brand:paypal",
+      "name": "PayPal",
+      "category": "payments",
+      "official_domains": [
+        "paypal.com",
+        "paypal.me",
+        "paypalobjects.com"
+      ],
+      "aliases": [
+        "paypal",
+        "pay pal"
+      ],
+      "login_patterns": [
+        "/signin",
+        "/login"
+      ],
+      "identity_cues": [
+        "send money",
+        "paypal account",
+        "buyer protection"
+      ]
+    },
+    {
+      "brand_id": "brand:pinterest",
+      "name": "Pinterest",
+      "category": "social",
+      "official_domains": [
+        "pinterest.com"
+      ],
+      "aliases": [
+        "pinterest"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "pinterest account"
+      ]
+    },
+    {
+      "brand_id": "brand:playstation",
+      "name": "PlayStation",
+      "category": "gaming",
+      "official_domains": [
+        "playstation.com",
+        "sonyentertainmentnetwork.com"
+      ],
+      "aliases": [
+        "playstation",
+        "psn"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "playstation network"
+      ]
+    },
+    {
+      "brand_id": "brand:pnc",
+      "name": "PNC Bank",
+      "category": "banking",
+      "official_domains": [
+        "pnc.com"
+      ],
+      "aliases": [
+        "pnc",
+        "pnc bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "pnc online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:postnl",
+      "name": "PostNL",
+      "category": "shipping",
+      "official_domains": [
+        "postnl.nl"
+      ],
+      "aliases": [
+        "postnl"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "postnl pakket"
+      ]
+    },
+    {
+      "brand_id": "brand:proton",
+      "name": "Proton",
+      "category": "email",
+      "official_domains": [
+        "proton.me",
+        "protonmail.com"
+      ],
+      "aliases": [
+        "proton",
+        "protonmail",
+        "proton mail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "encrypted email",
+        "proton account"
+      ]
+    },
+    {
+      "brand_id": "brand:rabobank",
+      "name": "Rabobank",
+      "category": "banking",
+      "official_domains": [
+        "rabobank.com",
+        "rabobank.nl"
+      ],
+      "aliases": [
+        "rabobank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "rabobank online"
+      ]
+    },
+    {
+      "brand_id": "brand:rakutenbank",
+      "name": "Rakuten",
+      "category": "ecommerce",
+      "official_domains": [
+        "rakuten.co.jp",
+        "rakuten.com"
+      ],
+      "aliases": [
+        "rakuten",
+        "rakuten card"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "rakuten id",
+        "rakuten point"
+      ]
+    },
+    {
+      "brand_id": "brand:rbc",
+      "name": "RBC Royal Bank",
+      "category": "banking",
+      "official_domains": [
+        "rbc.com",
+        "rbcroyalbank.com"
+      ],
+      "aliases": [
+        "rbc",
+        "royal bank of canada",
+        "rbc royal bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "rbc online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:reddit",
+      "name": "Reddit",
+      "category": "social",
+      "official_domains": [
+        "reddit.com"
+      ],
+      "aliases": [
+        "reddit"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "reddit account"
+      ]
+    },
+    {
+      "brand_id": "brand:remitly",
+      "name": "Remitly",
+      "category": "payments",
+      "official_domains": [
+        "remitly.com"
+      ],
+      "aliases": [
+        "remitly"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "send money abroad",
+        "remitly"
+      ]
+    },
+    {
+      "brand_id": "brand:revolut",
+      "name": "Revolut",
+      "category": "payments",
+      "official_domains": [
+        "revolut.com"
+      ],
+      "aliases": [
+        "revolut"
+      ],
+      "login_patterns": [
+        "/app"
+      ],
+      "identity_cues": [
+        "revolut account",
+        "revolut card"
+      ]
+    },
+    {
+      "brand_id": "brand:robinhood",
+      "name": "Robinhood",
+      "category": "crypto",
+      "official_domains": [
+        "robinhood.com"
+      ],
+      "aliases": [
+        "robinhood"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "robinhood account"
+      ]
+    },
+    {
+      "brand_id": "brand:roblox",
+      "name": "Roblox",
+      "category": "gaming",
+      "official_domains": [
+        "roblox.com"
+      ],
+      "aliases": [
+        "roblox"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "roblox account",
+        "robux"
+      ]
+    },
+    {
+      "brand_id": "brand:rogers",
+      "name": "Rogers",
+      "category": "telecom",
+      "official_domains": [
+        "rogers.com"
+      ],
+      "aliases": [
+        "rogers"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "myrogers"
+      ]
+    },
+    {
+      "brand_id": "brand:roundcube",
+      "name": "Roundcube",
+      "category": "email",
+      "official_domains": [
+        "roundcube.net"
+      ],
+      "aliases": [
+        "roundcube",
+        "roundcube webmail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "roundcube webmail"
+      ]
+    },
+    {
+      "brand_id": "brand:royalmail",
+      "name": "Royal Mail",
+      "category": "shipping",
+      "official_domains": [
+        "royalmail.com"
+      ],
+      "aliases": [
+        "royal mail",
+        "royalmail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "royal mail parcel",
+        "redelivery fee"
+      ]
+    },
+    {
+      "brand_id": "brand:salesforce",
+      "name": "Salesforce",
+      "category": "saas",
+      "official_domains": [
+        "force.com",
+        "salesforce.com"
+      ],
+      "aliases": [
+        "salesforce"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "salesforce crm"
+      ]
+    },
+    {
+      "brand_id": "brand:santander",
+      "name": "Santander",
+      "category": "banking",
+      "official_domains": [
+        "santander.co.uk",
+        "santander.com",
+        "santanderbank.com"
+      ],
+      "aliases": [
+        "santander",
+        "santander bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "santander online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:sbi",
+      "name": "State Bank of India",
+      "category": "banking",
+      "official_domains": [
+        "onlinesbi.sbi",
+        "sbi.co.in"
+      ],
+      "aliases": [
+        "state bank of india",
+        "onlinesbi",
+        "yono sbi"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "onlinesbi",
+        "yono"
+      ]
+    },
+    {
+      "brand_id": "brand:scb",
+      "name": "SCB",
+      "category": "banking",
+      "official_domains": [
+        "scb.co.th"
+      ],
+      "aliases": [
+        "siam commercial bank",
+        "scb easy"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "scb easy"
+      ]
+    },
+    {
+      "brand_id": "brand:schwab",
+      "name": "Charles Schwab",
+      "category": "banking",
+      "official_domains": [
+        "schwab.com"
+      ],
+      "aliases": [
+        "charles schwab",
+        "schwab"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "schwab brokerage",
+        "schwab account"
+      ]
+    },
+    {
+      "brand_id": "brand:scotiabank",
+      "name": "Scotiabank",
+      "category": "banking",
+      "official_domains": [
+        "scotiabank.com"
+      ],
+      "aliases": [
+        "scotiabank",
+        "bank of nova scotia"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "scotia online"
+      ]
+    },
+    {
+      "brand_id": "brand:sfr",
+      "name": "SFR",
+      "category": "telecom",
+      "official_domains": [
+        "sfr.fr"
+      ],
+      "aliases": [
+        "sfr"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "sfr mail",
+        "espace client sfr"
+      ]
+    },
+    {
+      "brand_id": "brand:shopee",
+      "name": "Shopee",
+      "category": "ecommerce",
+      "official_domains": [
+        "shopee.co.th",
+        "shopee.com",
+        "shopee.sg"
+      ],
+      "aliases": [
+        "shopee"
+      ],
+      "login_patterns": [
+        "/buyer/login"
+      ],
+      "identity_cues": [
+        "shopee account",
+        "shopeepay"
+      ]
+    },
+    {
+      "brand_id": "brand:shopify",
+      "name": "Shopify",
+      "category": "ecommerce",
+      "official_domains": [
+        "myshopify.com",
+        "shopify.com"
+      ],
+      "aliases": [
+        "shopify"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "shopify admin",
+        "shopify store"
+      ]
+    },
+    {
+      "brand_id": "brand:singpost",
+      "name": "SingPost",
+      "category": "shipping",
+      "official_domains": [
+        "singpost.com"
+      ],
+      "aliases": [
+        "singpost",
+        "singapore post"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "singpost parcel"
+      ]
+    },
+    {
+      "brand_id": "brand:skrill",
+      "name": "Skrill",
+      "category": "payments",
+      "official_domains": [
+        "skrill.com"
+      ],
+      "aliases": [
+        "skrill"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "skrill wallet",
+        "digital wallet"
+      ]
+    },
+    {
+      "brand_id": "brand:slack",
+      "name": "Slack",
+      "category": "saas",
+      "official_domains": [
+        "slack.com"
+      ],
+      "aliases": [
+        "slack"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "slack workspace"
+      ]
+    },
+    {
+      "brand_id": "brand:smbc",
+      "name": "SMBC",
+      "category": "banking",
+      "official_domains": [
+        "smbc.co.jp"
+      ],
+      "aliases": [
+        "smbc",
+        "sumitomo mitsui"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "smbc direct"
+      ]
+    },
+    {
+      "brand_id": "brand:snapchat",
+      "name": "Snapchat",
+      "category": "social",
+      "official_domains": [
+        "snapchat.com"
+      ],
+      "aliases": [
+        "snapchat"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "snapchat account"
+      ]
+    },
+    {
+      "brand_id": "brand:societegenerale",
+      "name": "Societe Generale",
+      "category": "banking",
+      "official_domains": [
+        "particuliers.sg.fr",
+        "societegenerale.com"
+      ],
+      "aliases": [
+        "societe generale",
+        "société générale"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "espace client"
+      ]
+    },
+    {
+      "brand_id": "brand:sparkasse",
+      "name": "Sparkasse",
+      "category": "banking",
+      "official_domains": [
+        "sparkasse.de"
+      ],
+      "aliases": [
+        "sparkasse"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "sparkasse online-banking",
+        "pushtan"
+      ]
+    },
+    {
+      "brand_id": "brand:spectrum",
+      "name": "Spectrum",
+      "category": "telecom",
+      "official_domains": [
+        "spectrum.com",
+        "spectrum.net"
+      ],
+      "aliases": [
+        "spectrum",
+        "charter spectrum"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "spectrum account"
+      ]
+    },
+    {
+      "brand_id": "brand:spotify",
+      "name": "Spotify",
+      "category": "streaming",
+      "official_domains": [
+        "spotify.com"
+      ],
+      "aliases": [
+        "spotify"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "spotify premium",
+        "payment failed"
+      ]
+    },
+    {
+      "brand_id": "brand:square",
+      "name": "Square",
+      "category": "payments",
+      "official_domains": [
+        "square.site",
+        "squareup.com"
+      ],
+      "aliases": [
+        "square",
+        "squareup"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "square dashboard",
+        "point of sale"
+      ]
+    },
+    {
+      "brand_id": "brand:steam",
+      "name": "Steam",
+      "category": "gaming",
+      "official_domains": [
+        "steamcommunity.com",
+        "steampowered.com"
+      ],
+      "aliases": [
+        "steam",
+        "steam community"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "steam guard",
+        "steam trade",
+        "free skins"
+      ]
+    },
+    {
+      "brand_id": "brand:stripe",
+      "name": "Stripe",
+      "category": "payments",
+      "official_domains": [
+        "stripe.com"
+      ],
+      "aliases": [
+        "stripe"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "stripe dashboard",
+        "payment processing"
+      ]
+    },
+    {
+      "brand_id": "brand:swiss_post",
+      "name": "Swiss Post",
+      "category": "shipping",
+      "official_domains": [
+        "post.ch"
+      ],
+      "aliases": [
+        "swiss post",
+        "die post"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "swiss post parcel"
+      ]
+    },
+    {
+      "brand_id": "brand:swisscom",
+      "name": "Swisscom",
+      "category": "telecom",
+      "official_domains": [
+        "swisscom.ch"
+      ],
+      "aliases": [
+        "swisscom",
+        "bluewin"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "swisscom login",
+        "bluewin"
+      ]
+    },
+    {
+      "brand_id": "brand:target",
+      "name": "Target",
+      "category": "ecommerce",
+      "official_domains": [
+        "target.com"
+      ],
+      "aliases": [
+        "target"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "target circle",
+        "target account"
+      ]
+    },
+    {
+      "brand_id": "brand:td",
+      "name": "TD Bank",
+      "category": "banking",
+      "official_domains": [
+        "td.com",
+        "tdbank.com"
+      ],
+      "aliases": [
+        "td bank",
+        "td canada trust"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "easyweb",
+        "td online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:telegram",
+      "name": "Telegram",
+      "category": "social",
+      "official_domains": [
+        "t.me",
+        "telegram.org"
+      ],
+      "aliases": [
+        "telegram"
+      ],
+      "login_patterns": [
+        "/auth"
+      ],
+      "identity_cues": [
+        "telegram web",
+        "telegram account"
+      ]
+    },
+    {
+      "brand_id": "brand:telekom",
+      "name": "Deutsche Telekom",
+      "category": "telecom",
+      "official_domains": [
+        "t-online.de",
+        "telekom.de"
+      ],
+      "aliases": [
+        "telekom",
+        "t-online"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "telekom login",
+        "t-online email"
+      ]
+    },
+    {
+      "brand_id": "brand:telstra",
+      "name": "Telstra",
+      "category": "telecom",
+      "official_domains": [
+        "telstra.com",
+        "telstra.com.au"
+      ],
+      "aliases": [
+        "telstra",
+        "bigpond"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "telstra id",
+        "bigpond webmail"
+      ]
+    },
+    {
+      "brand_id": "brand:tiktok",
+      "name": "TikTok",
+      "category": "social",
+      "official_domains": [
+        "tiktok.com"
+      ],
+      "aliases": [
+        "tiktok"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "tiktok account",
+        "tiktok shop"
+      ]
+    },
+    {
+      "brand_id": "brand:tmobile",
+      "name": "T-Mobile",
+      "category": "telecom",
+      "official_domains": [
+        "t-mobile.com"
+      ],
+      "aliases": [
+        "t-mobile",
+        "tmobile"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "t-mobile id"
+      ]
+    },
+    {
+      "brand_id": "brand:trezor",
+      "name": "Trezor",
+      "category": "crypto",
+      "official_domains": [
+        "trezor.io"
+      ],
+      "aliases": [
+        "trezor",
+        "trezor suite"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "trezor wallet",
+        "recovery seed"
+      ]
+    },
+    {
+      "brand_id": "brand:truemoney",
+      "name": "TrueMoney",
+      "category": "payments",
+      "official_domains": [
+        "truemoney.com"
+      ],
+      "aliases": [
+        "truemoney",
+        "true money"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "truemoney wallet"
+      ]
+    },
+    {
+      "brand_id": "brand:truist",
+      "name": "Truist",
+      "category": "banking",
+      "official_domains": [
+        "truist.com"
+      ],
+      "aliases": [
+        "truist",
+        "truist bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "truist online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:trustwallet",
+      "name": "Trust Wallet",
+      "category": "crypto",
+      "official_domains": [
+        "trustwallet.com"
+      ],
+      "aliases": [
+        "trust wallet",
+        "trustwallet"
+      ],
+      "login_patterns": [
+        "/unlock"
+      ],
+      "identity_cues": [
+        "trust wallet"
+      ]
+    },
+    {
+      "brand_id": "brand:twitch",
+      "name": "Twitch",
+      "category": "streaming",
+      "official_domains": [
+        "twitch.tv"
+      ],
+      "aliases": [
+        "twitch"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "twitch account"
+      ]
+    },
+    {
+      "brand_id": "brand:uber",
+      "name": "Uber",
+      "category": "travel",
+      "official_domains": [
+        "uber.com"
+      ],
+      "aliases": [
+        "uber"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "uber account",
+        "uber eats"
+      ]
+    },
+    {
+      "brand_id": "brand:ubs",
+      "name": "UBS",
+      "category": "banking",
+      "official_domains": [
+        "ubs.com"
+      ],
+      "aliases": [
+        "ubs",
+        "ubs bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ubs e-banking"
+      ]
+    },
+    {
+      "brand_id": "brand:united",
+      "name": "United Airlines",
+      "category": "travel",
+      "official_domains": [
+        "united.com"
+      ],
+      "aliases": [
+        "united airlines",
+        "mileageplus"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "mileageplus"
+      ]
+    },
+    {
+      "brand_id": "brand:uob",
+      "name": "UOB",
+      "category": "banking",
+      "official_domains": [
+        "uob.com.sg",
+        "uobgroup.com"
+      ],
+      "aliases": [
+        "uob",
+        "united overseas bank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "uob personal internet banking"
+      ]
+    },
+    {
+      "brand_id": "brand:ups",
+      "name": "UPS",
+      "category": "shipping",
+      "official_domains": [
+        "ups.com"
+      ],
+      "aliases": [
+        "ups",
+        "united parcel service"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "ups my choice",
+        "ups tracking"
+      ]
+    },
+    {
+      "brand_id": "brand:usaa",
+      "name": "USAA",
+      "category": "banking",
+      "official_domains": [
+        "usaa.com"
+      ],
+      "aliases": [
+        "usaa"
+      ],
+      "login_patterns": [
+        "/inet/ent_logon"
+      ],
+      "identity_cues": [
+        "usaa member",
+        "military banking"
+      ]
+    },
+    {
+      "brand_id": "brand:usbank",
+      "name": "U.S. Bank",
+      "category": "banking",
+      "official_domains": [
+        "usbank.com"
+      ],
+      "aliases": [
+        "us bank",
+        "u.s. bank",
+        "usbank"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "u.s. bank online"
+      ]
+    },
+    {
+      "brand_id": "brand:usps",
+      "name": "USPS",
+      "category": "shipping",
+      "official_domains": [
+        "usps.com"
+      ],
+      "aliases": [
+        "usps",
+        "united states postal service"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "usps tracking",
+        "informed delivery",
+        "redelivery"
+      ]
+    },
+    {
+      "brand_id": "brand:vanguard",
+      "name": "Vanguard",
+      "category": "banking",
+      "official_domains": [
+        "vanguard.com"
+      ],
+      "aliases": [
+        "vanguard"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "vanguard investor"
+      ]
+    },
+    {
+      "brand_id": "brand:venmo",
+      "name": "Venmo",
+      "category": "payments",
+      "official_domains": [
+        "venmo.com"
+      ],
+      "aliases": [
+        "venmo"
+      ],
+      "login_patterns": [
+        "/account/sign-in"
+      ],
+      "identity_cues": [
+        "venmo account",
+        "send and receive"
+      ]
+    },
+    {
+      "brand_id": "brand:vercel",
+      "name": "Vercel",
+      "category": "cloud",
+      "official_domains": [
+        "vercel.com"
+      ],
+      "aliases": [
+        "vercel"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "vercel dashboard"
+      ]
+    },
+    {
+      "brand_id": "brand:verizon",
+      "name": "Verizon",
+      "category": "telecom",
+      "official_domains": [
+        "verizon.com"
+      ],
+      "aliases": [
+        "verizon"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "my verizon",
+        "verizon wireless"
+      ]
+    },
+    {
+      "brand_id": "brand:visa",
+      "name": "Visa",
+      "category": "payments",
+      "official_domains": [
+        "visa.com"
+      ],
+      "aliases": [
+        "visa",
+        "verified by visa"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "visa secure",
+        "card verification"
+      ]
+    },
+    {
+      "brand_id": "brand:vodafone",
+      "name": "Vodafone",
+      "category": "telecom",
+      "official_domains": [
+        "vodafone.co.uk",
+        "vodafone.com",
+        "vodafone.de"
+      ],
+      "aliases": [
+        "vodafone"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "my vodafone"
+      ]
+    },
+    {
+      "brand_id": "brand:walmart",
+      "name": "Walmart",
+      "category": "ecommerce",
+      "official_domains": [
+        "walmart.com"
+      ],
+      "aliases": [
+        "walmart"
+      ],
+      "login_patterns": [
+        "/account/login"
+      ],
+      "identity_cues": [
+        "walmart account",
+        "walmart+"
+      ]
+    },
+    {
+      "brand_id": "brand:webde",
+      "name": "WEB.DE",
+      "category": "email",
+      "official_domains": [
+        "web.de"
+      ],
+      "aliases": [
+        "web.de",
+        "webde"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "web.de freemail"
+      ]
+    },
+    {
+      "brand_id": "brand:wechatpay",
+      "name": "WeChat",
+      "category": "social",
+      "official_domains": [
+        "wechat.com",
+        "weixin.qq.com"
+      ],
+      "aliases": [
+        "wechat",
+        "weixin"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "wechat account",
+        "qr code login"
+      ]
+    },
+    {
+      "brand_id": "brand:wellsfargo",
+      "name": "Wells Fargo",
+      "category": "banking",
+      "official_domains": [
+        "wellsfargo.com"
+      ],
+      "aliases": [
+        "wells fargo",
+        "wellsfargo"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "wells fargo online",
+        "sign on"
+      ]
+    },
+    {
+      "brand_id": "brand:westernunion",
+      "name": "Western Union",
+      "category": "payments",
+      "official_domains": [
+        "westernunion.com"
+      ],
+      "aliases": [
+        "western union"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "money transfer",
+        "mtcn"
+      ]
+    },
+    {
+      "brand_id": "brand:westpac",
+      "name": "Westpac",
+      "category": "banking",
+      "official_domains": [
+        "westpac.com.au"
+      ],
+      "aliases": [
+        "westpac"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "westpac online banking"
+      ]
+    },
+    {
+      "brand_id": "brand:wetransfer",
+      "name": "WeTransfer",
+      "category": "cloud",
+      "official_domains": [
+        "we.tl",
+        "wetransfer.com"
+      ],
+      "aliases": [
+        "wetransfer",
+        "we transfer"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "files ready to download",
+        "wetransfer"
+      ]
+    },
+    {
+      "brand_id": "brand:whatsapp",
+      "name": "WhatsApp",
+      "category": "social",
+      "official_domains": [
+        "whatsapp.com"
+      ],
+      "aliases": [
+        "whatsapp"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "whatsapp web",
+        "verification code"
+      ]
+    },
+    {
+      "brand_id": "brand:wise",
+      "name": "Wise",
+      "category": "payments",
+      "official_domains": [
+        "transferwise.com",
+        "wise.com"
+      ],
+      "aliases": [
+        "wise",
+        "transferwise"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "international transfer",
+        "multi-currency account"
+      ]
+    },
+    {
+      "brand_id": "brand:wordpress",
+      "name": "WordPress",
+      "category": "saas",
+      "official_domains": [
+        "wordpress.com",
+        "wordpress.org"
+      ],
+      "aliases": [
+        "wordpress"
+      ],
+      "login_patterns": [
+        "/wp-login.php",
+        "/log-in"
+      ],
+      "identity_cues": [
+        "wordpress account"
+      ]
+    },
+    {
+      "brand_id": "brand:x_twitter",
+      "name": "X (Twitter)",
+      "category": "social",
+      "official_domains": [
+        "twitter.com",
+        "x.com"
+      ],
+      "aliases": [
+        "twitter",
+        "x corp"
+      ],
+      "login_patterns": [
+        "/i/flow/login"
+      ],
+      "identity_cues": [
+        "sign in to x",
+        "twitter account"
+      ]
+    },
+    {
+      "brand_id": "brand:xbox",
+      "name": "Xbox",
+      "category": "gaming",
+      "official_domains": [
+        "xbox.com"
+      ],
+      "aliases": [
+        "xbox",
+        "xbox live"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "xbox account"
+      ]
+    },
+    {
+      "brand_id": "brand:xfinity",
+      "name": "Xfinity",
+      "category": "telecom",
+      "official_domains": [
+        "comcast.net",
+        "xfinity.com"
+      ],
+      "aliases": [
+        "xfinity",
+        "comcast"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "xfinity id",
+        "comcast email"
+      ]
+    },
+    {
+      "brand_id": "brand:yahoo",
+      "name": "Yahoo",
+      "category": "email",
+      "official_domains": [
+        "yahoo.co.jp",
+        "yahoo.com",
+        "ymail.com"
+      ],
+      "aliases": [
+        "yahoo",
+        "yahoo mail"
+      ],
+      "login_patterns": [
+        "/login"
+      ],
+      "identity_cues": [
+        "yahoo mail",
+        "yahoo account"
+      ]
+    },
+    {
+      "brand_id": "brand:yandex",
+      "name": "Yandex",
+      "category": "tech",
+      "official_domains": [
+        "yandex.com",
+        "yandex.ru"
+      ],
+      "aliases": [
+        "yandex",
+        "yandex mail"
+      ],
+      "login_patterns": [
+        "/auth"
+      ],
+      "identity_cues": [
+        "yandex id",
+        "yandex mail"
+      ]
+    },
+    {
+      "brand_id": "brand:zoho",
+      "name": "Zoho",
+      "category": "saas",
+      "official_domains": [
+        "zoho.com",
+        "zohomail.com"
+      ],
+      "aliases": [
+        "zoho",
+        "zoho mail"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "zoho account",
+        "zoho mail"
+      ]
+    },
+    {
+      "brand_id": "brand:zoom",
+      "name": "Zoom",
+      "category": "saas",
+      "official_domains": [
+        "zoom.com",
+        "zoom.us"
+      ],
+      "aliases": [
+        "zoom",
+        "zoom video"
+      ],
+      "login_patterns": [
+        "/signin"
+      ],
+      "identity_cues": [
+        "zoom meeting",
+        "zoom workplace"
+      ]
+    }
+  ]
+}

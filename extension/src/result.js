@@ -6,6 +6,11 @@ const BADGES = Object.freeze({
     color: "#b42318",
     title: "phishMe: possible phishing detected",
   }),
+  suspicious: Object.freeze({
+    text: "?",
+    color: "#b54708",
+    title: "phishMe: suspicious signal detected",
+  }),
   "no-signal": Object.freeze({
     text: "OK",
     color: "#16794b",

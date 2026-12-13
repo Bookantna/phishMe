@@ -54,7 +54,14 @@ The main project evaluation found that models with near-perfect PhishPedia valid
 - keep Chrome Safe Browsing enabled;
 - independently verify suspicious addresses before entering credentials or payment details.
 
-The reviewed V3 run selected the hybrid variant as its primary in-domain research model. This extension deliberately packages the trained **linear** variant because it is the variant exported in the audited browser-compatible `phishme-model-v1` format. It must not be described as deploying the hybrid model.
+The reviewed V3 run selected the hybrid variant as its primary in-domain research model. This extension deliberately packages the trained **linear** variant as its built-in V3 **Linear Baseline** (in the audited browser-compatible `phishme-model-v1` format). It must not be described as deploying the hybrid model.
+
+## V4 Local Thin-Client Mode (Fine-Tuned SLM + RAG)
+
+When the local V4 FastAPI service (`python -m phishme v4-serve --host 127.0.0.1 --port 8765 ...`) is running, the popup lets you switch live across the Comparison Ladder (`Fine-Tuned + RAG`, `Fine-Tuned (No RAG)`, `Base + RAG`, and `Linear Baseline`), toggle active-tab auto-scanning vs. manual-only mode, and inspect each **Grounded Rationale** and its verified **Evidence Citations**.
+
+- **Loopback-only security**: the extension only accepts `http://127.0.0.1` loopback endpoints, sends a per-install bearer token stored in `chrome.storage.local` (accessible only to extension views, never content scripts), and transmits only the sanitized **Distilled DOM Card** (never raw HTML, user input values, passwords, or query parameter values).
+- **Automatic Linear Baseline fallback**: if the local V4 service is offline or no bearer token is configured, the extension falls back transparently to the bundled **Linear Baseline** and labels the popup accordingly.
 
 ## Development and verification
 

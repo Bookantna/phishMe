@@ -18,7 +18,7 @@ const scriptPath = fileURLToPath(import.meta.url);
 const extensionDir = path.resolve(path.dirname(scriptPath), "..");
 const MAX_PACKAGE_BYTES = 25 * 1024 * 1024;
 const FORBIDDEN_JS = [
-  { pattern: /https?:\/\//i, label: "remote URL" },
+  { pattern: /https:\/\/|http:\/\/(?!127\.0\.0\.1\b)/i, label: "remote URL" },
   { pattern: /\beval\s*\(/, label: "eval" },
   { pattern: /\bnew\s+Function\b/, label: "new Function" },
 ];
