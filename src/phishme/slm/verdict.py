@@ -181,7 +181,26 @@ def score_and_explain(
     """Score a DistilledDomCard via constrained verdict logits and validate its Grounded Rationale."""
     messages = build_messages(card, evidence)
     gen = backend.generate_verdict(messages, adapter_name=adapter_name, max_new_tokens=max_new_tokens)
+    return parse_generation_to_verdict(
+        gen,
+        evidence=evidence,
+        detector_mode=detector_mode,
+        model_id=backend.model_id,
+        calibration=calibration,
+        thresholds=thresholds,
+    )
 
+
+def parse_generation_to_verdict(
+    gen: SlmGeneration,
+    *,
+    evidence: RetrievalBundle | None,
+    detector_mode: str,
+    model_id: str,
+    calibration: CalibrationConfig = CalibrationConfig(),
+    thresholds: VerdictThresholds = VerdictThresholds(),
+) -> Verdict:
+    """Convert raw constrained-logit SlmGeneration into a calibrated, citation-verified Verdict."""
     score = calibrated_probability(
         gen.phishing_logit,
         gen.benign_logit,
@@ -248,7 +267,7 @@ def score_and_explain(
         valid_json=valid_json,
         citation_faithful=citation_faithful,
         detector_mode=detector_mode,
-        model_id=backend.model_id,
+        model_id=model_id,
         latency_ms=float(gen.latency_ms),
     )
 

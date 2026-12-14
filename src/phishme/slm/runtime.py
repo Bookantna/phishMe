@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import math
@@ -163,11 +164,25 @@ def _load_base_model_and_tokenizer(
     tokenizer = AutoTokenizer.from_pretrained(base_model_id, use_fast=True)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(
-        base_model_id,
-        quantization_config=quant_config,
-        device_map="auto",
-    )
+    load_kwargs: dict[str, Any] = {
+        "quantization_config": quant_config,
+        "device_map": {"": 0} if torch.cuda.is_available() else "auto",
+    }
+    import inspect
+
+    if "use_kernels" in inspect.signature(AutoModelForCausalLM.from_pretrained).parameters or hasattr(
+        AutoModelForCausalLM, "from_pretrained"
+    ):
+        try:
+            model = AutoModelForCausalLM.from_pretrained(
+                base_model_id,
+                use_kernels=False,
+                **load_kwargs,
+            )
+        except TypeError:
+            model = AutoModelForCausalLM.from_pretrained(base_model_id, **load_kwargs)
+    else:
+        model = AutoModelForCausalLM.from_pretrained(base_model_id, **load_kwargs)
     return torch, model, tokenizer
 
 
@@ -218,11 +233,13 @@ def _execute_qlora_training(
         gradient_accumulation_steps=config.gradient_accumulation_steps,
         learning_rate=config.learning_rate,
         logging_steps=10,
-        save_strategy="epoch",
+        save_strategy="no",
         seed=config.seed,
         bf16=torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
         fp16=torch.cuda.is_available() and not torch.cuda.is_bf16_supported(),
         optim="paged_adamw_8bit" if config.load_in_4bit else "adamw_torch",
+        gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
         max_length=config.max_seq_length,
         dataset_text_field="text",
         report_to="none",
@@ -238,7 +255,9 @@ def _execute_qlora_training(
     trainer.train()
 
     adapter_dir = out_dir / f"adapter-{config.mode.replace('_', '-')}"
-    trainer.model.save_pretrained(str(adapter_dir))
+    trained_model: Any = trainer.model
+    assert trained_model is not None
+    trained_model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
 
     peak_vram_gb = (
@@ -246,6 +265,9 @@ def _execute_qlora_training(
         if torch.cuda.is_available()
         else 0.0
     )
+    del trainer, model
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     plan["adapter_dir"] = str(adapter_dir)
     plan["peak_vram_gb"] = round(peak_vram_gb, 3)
     plan_path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -286,6 +308,10 @@ class PeftSlmBackend:
                 loaded_model.load_adapter(str(path), adapter_name=name)
             self._registered_adapters.add(name)
         loaded_model.eval()
+        if hasattr(loaded_model, "generation_config") and loaded_model.generation_config is not None:
+            loaded_model.generation_config.temperature = None
+            loaded_model.generation_config.top_p = None
+            loaded_model.generation_config.top_k = None
         self._model = loaded_model
         self._phish_token_id = self._first_token_id("phishing")
         self._benign_token_id = self._first_token_id("benign")
@@ -298,13 +324,10 @@ class PeftSlmBackend:
 
     def set_adapter(self, adapter_name: str) -> None:  # pragma: no cover
         if adapter_name == "base":
-            if self._registered_adapters:
-                self._model.disable_adapter_layers()
             self.active_adapter = "base"
             return
         if adapter_name not in self._registered_adapters:
             raise ValueError(f"adapter {adapter_name!r} is not loaded")
-        self._model.enable_adapter_layers()
         self._model.set_adapter(adapter_name)
         self.active_adapter = adapter_name
 
@@ -325,23 +348,35 @@ class PeftSlmBackend:
         )
         prefixed_prompt = prompt + VERDICT_JSON_PREFIX
         inputs = self._tokenizer(prefixed_prompt, return_tensors="pt").to(self._model.device)
+        adapter_ctx = (
+            self._model.disable_adapter()
+            if (adapter_name == "base" and self._registered_adapters)
+            else contextlib.nullcontext()
+        )
 
-        with self._torch.no_grad():
-            outputs = self._model(**inputs)
-            next_logits = outputs.logits[0, -1, :]
-            phishing_logit = float(next_logits[self._phish_token_id].item())
-            benign_logit = float(next_logits[self._benign_token_id].item())
+        with self._torch.no_grad(), adapter_ctx:
+            if max_new_tokens <= 0:
+                outputs = self._model(**inputs)
+                next_logits = outputs.logits[0, -1, :]
+                phishing_logit = float(next_logits[self._phish_token_id].item())
+                benign_logit = float(next_logits[self._benign_token_id].item())
+                raw_json = ""
+            else:
+                gen_out = self._model.generate(
+                    **inputs,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=False,
+                    pad_token_id=self._tokenizer.pad_token_id,
+                    return_dict_in_generate=True,
+                    output_scores=True,
+                )
+                first_logits = gen_out.scores[0][0]
+                phishing_logit = float(first_logits[self._phish_token_id].item())
+                benign_logit = float(first_logits[self._benign_token_id].item())
+                completion_ids = gen_out.sequences[0, inputs["input_ids"].shape[1] :]
+                completion_text = self._tokenizer.decode(completion_ids, skip_special_tokens=True)
+                raw_json = VERDICT_JSON_PREFIX + completion_text
 
-            generated = self._model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                do_sample=False,
-                pad_token_id=self._tokenizer.pad_token_id,
-            )
-
-        completion_ids = generated[0, inputs["input_ids"].shape[1] :]
-        completion_text = self._tokenizer.decode(completion_ids, skip_special_tokens=True)
-        raw_json = VERDICT_JSON_PREFIX + completion_text
         latency_ms = (time.perf_counter() - t0) * 1000.0
         return SlmGeneration(
             phishing_logit=phishing_logit,
@@ -350,3 +385,95 @@ class PeftSlmBackend:
             adapter_name=adapter_name,
             latency_ms=latency_ms,
         )
+
+    def generate_verdicts_batch(
+        self,
+        messages_list: Sequence[tuple[dict[str, str], dict[str, str]]],
+        *,
+        adapter_name: str,
+        max_new_tokens: int = 192,
+    ) -> list[SlmGeneration]:  # pragma: no cover
+        """Left-padded greedy batched inference for faster offline evaluation."""
+        if not messages_list:
+            return []
+        if len(messages_list) == 1:
+            return [
+                self.generate_verdict(
+                    messages_list[0],
+                    adapter_name=adapter_name,
+                    max_new_tokens=max_new_tokens,
+                )
+            ]
+
+        self.set_adapter(adapter_name)
+        t0 = time.perf_counter()
+        prompts = [
+            self._tokenizer.apply_chat_template(
+                list(messages),
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+            + VERDICT_JSON_PREFIX
+            for messages in messages_list
+        ]
+
+        orig_padding_side = self._tokenizer.padding_side
+        self._tokenizer.padding_side = "left"
+        try:
+            inputs = self._tokenizer(prompts, return_tensors="pt", padding=True).to(self._model.device)
+        finally:
+            self._tokenizer.padding_side = orig_padding_side
+
+        adapter_ctx = (
+            self._model.disable_adapter()
+            if (adapter_name == "base" and self._registered_adapters)
+            else contextlib.nullcontext()
+        )
+        results: list[SlmGeneration] = []
+        with self._torch.no_grad(), adapter_ctx:
+            if max_new_tokens <= 0:
+                outputs = self._model(**inputs)
+                last_logits = outputs.logits[:, -1, :]
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                per_item_ms = elapsed_ms / len(messages_list)
+                for idx in range(len(messages_list)):
+                    results.append(
+                        SlmGeneration(
+                            phishing_logit=float(last_logits[idx, self._phish_token_id].item()),
+                            benign_logit=float(last_logits[idx, self._benign_token_id].item()),
+                            raw_json_text="",
+                            adapter_name=adapter_name,
+                            latency_ms=per_item_ms,
+                        )
+                    )
+                del outputs, last_logits
+            else:
+                gen_out = self._model.generate(
+                    **inputs,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=False,
+                    pad_token_id=self._tokenizer.pad_token_id,
+                    return_dict_in_generate=True,
+                    output_scores=True,
+                )
+                first_scores = gen_out.scores[0]
+                prompt_len = int(inputs["input_ids"].shape[1])
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                per_item_ms = elapsed_ms / len(messages_list)
+                for idx in range(len(messages_list)):
+                    completion_ids = gen_out.sequences[idx, prompt_len:]
+                    completion_text = self._tokenizer.decode(completion_ids, skip_special_tokens=True)
+                    results.append(
+                        SlmGeneration(
+                            phishing_logit=float(first_scores[idx, self._phish_token_id].item()),
+                            benign_logit=float(first_scores[idx, self._benign_token_id].item()),
+                            raw_json_text=VERDICT_JSON_PREFIX + completion_text,
+                            adapter_name=adapter_name,
+                            latency_ms=per_item_ms,
+                        )
+                    )
+                del gen_out, first_scores
+        del inputs
+        if self._torch.cuda.is_available():
+            self._torch.cuda.empty_cache()
+        return results

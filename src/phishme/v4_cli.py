@@ -91,6 +91,9 @@ def register_v4_subcommands(subparsers: Any) -> None:
     tr.add_argument("--embedder", choices=("bge", "hashing"), default="bge", help="CPU embedder matching store")
     tr.add_argument("--retrieval-dropout", type=float, default=0.15, help="RAFT Retrieval Dropout rate")
     tr.add_argument("--epochs", type=int, default=2, help="QLoRA training epochs")
+    tr.add_argument("--batch-size", type=int, default=2, help="per-device QLoRA micro-batch size")
+    tr.add_argument("--grad-accum", type=int, default=8, help="gradient accumulation steps")
+    tr.add_argument("--max-seq-length", type=int, default=1536, help="max QLoRA sequence length")
     tr.add_argument("--seed", type=int, default=42, help="training seed")
     tr.add_argument("--dry-run", action="store_true", help="export SFT datasets and train plans without GPU")
     tr.set_defaults(func=_cmd_v4_train)
@@ -108,6 +111,8 @@ def register_v4_subcommands(subparsers: Any) -> None:
     ev.add_argument("--phishlang-csv", type=Path, default=None, help="optional frozen PhishLang predictions CSV")
     ev.add_argument("--resamples", type=int, default=10000, help="paired bootstrap resamples")
     ev.add_argument("--seed", type=int, default=42, help="evaluation seed")
+    ev.add_argument("--eval-batch-size", type=int, default=1, help="GPU evaluation batch size (interactive latency still measured at batch=1)")
+    ev.add_argument("--resume", action="store_true", help="checkpoint each rung and resume completed rungs")
     ev.add_argument("--mock-backend", action="store_true", help="use deterministic CPU mock backend for smoke runs")
     ev.set_defaults(func=_cmd_v4_eval)
 
@@ -311,6 +316,9 @@ def _cmd_v4_train(args: argparse.Namespace) -> None:
                 mode=mode,
                 base_model_id=args.base_model,
                 epochs=args.epochs,
+                per_device_batch_size=args.batch_size,
+                gradient_accumulation_steps=args.grad_accum,
+                max_seq_length=args.max_seq_length,
                 seed=args.seed,
                 dry_run=args.dry_run,
             )
@@ -349,6 +357,8 @@ def _cmd_v4_eval(args: argparse.Namespace) -> None:
             seed=args.seed,
             resamples=args.resamples,
             phishlang_csv=args.phishlang_csv,
+            eval_batch_size=args.eval_batch_size,
+            resume=args.resume,
         )
     print(json.dumps(report["pillars"], indent=2, sort_keys=True))
 
