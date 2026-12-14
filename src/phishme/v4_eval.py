@@ -4,6 +4,7 @@ import ast
 import hashlib
 import json
 import random
+import sys
 import time
 import zipfile
 from collections.abc import Mapping, Sequence
@@ -26,6 +27,7 @@ from phishme.slm import (
     SlmGeneration,
     VerdictThresholds,
     calibrate_temperature,
+    parse_generation_to_verdict,
     score_and_explain,
 )
 from phishme.slm.prompts import build_messages
@@ -341,6 +343,8 @@ def run_comparison_ladder(
     phishlang_csv: Path | str | None = None,
     peak_vram_gb: float | None = None,
     fail_on_leakage: bool = True,
+    eval_batch_size: int = 1,
+    resume: bool = False,
 ) -> dict[str, Any]:
     """Run the Four-Pillar V4 Evaluation across all four Comparison Ladder rungs."""
     out = Path(output_dir)
@@ -413,39 +417,251 @@ def run_comparison_ladder(
     rag_ft_calibration = CalibrationConfig()
     rag_ft_thresholds = VerdictThresholds()
 
+    verbose = len(test_rows) >= 25
+    recorded_single_vram: list[float] = []
+    batch_fn: Any = getattr(slm_backend, "generate_verdicts_batch", None) if eval_batch_size > 1 else None
+    use_batched_eval = callable(batch_fn)
+
     for rung_name, adapter_name, use_rag in slm_rung_specs:
-        # Step A: Validation logit collection -> temperature calibration -> threshold selection
-        val_diffs = _collect_logit_diffs(
-            val_rows,
-            bundles=val_bundles if use_rag else None,
-            backend=slm_backend,
-            adapter_name=adapter_name,
-        )
-        temperature = calibrate_temperature(val_diffs, val_labels)
-        calibration = CalibrationConfig(temperature=temperature)
-        val_probs = 1.0 / (1.0 + np.exp(-np.clip(val_diffs / temperature, -40.0, 40.0)))
-        phish_threshold = evaluate.select_threshold(val_labels, val_probs)
-        thresholds = VerdictThresholds.from_phishing_threshold(phish_threshold)
-        val_metrics = evaluate.metrics_report(val_labels, val_probs, phish_threshold)
+        rung_t0 = time.perf_counter()
+        ckpt_path = out / f".checkpoint-{rung_name}.json"
+        cached: dict[str, Any] | None = None
+        if resume and ckpt_path.exists():
+            try:
+                loaded_ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
+                if (
+                    loaded_ckpt.get("test_sample_ids") == test_sample_ids
+                    and loaded_ckpt.get("val_count") == len(val_rows)
+                ):
+                    cached = loaded_ckpt
+            except (OSError, json.JSONDecodeError):
+                cached = None
 
-        if rung_name == "rag_ft":
-            rag_ft_calibration = calibration
-            rag_ft_thresholds = thresholds
+        if cached is not None:
+            if verbose:
+                print(f"[v4-eval] rung={rung_name} loaded from checkpoint {ckpt_path.name}", file=sys.stderr, flush=True)
+            val_diffs = np.asarray(cached["val_diffs"], dtype=np.float64)
+            temperature = calibrate_temperature(val_diffs, val_labels)
+            calibration = CalibrationConfig(temperature=temperature)
+            val_probs = 1.0 / (1.0 + np.exp(-np.clip(val_diffs / temperature, -40.0, 40.0)))
+            phish_threshold = evaluate.select_threshold(val_labels, val_probs)
+            thresholds = VerdictThresholds.from_phishing_threshold(phish_threshold)
+            val_metrics = evaluate.metrics_report(val_labels, val_probs, phish_threshold)
+            if rung_name == "rag_ft":
+                rag_ft_calibration = calibration
+                rag_ft_thresholds = thresholds
+            test_scores = np.asarray(cached["test_scores"], dtype=float)
+            valid_json_flags = [bool(x) for x in cached["valid_json_flags"]]
+            faithful_flags = [bool(x) for x in cached["faithful_flags"]]
+            rung_latencies = [float(x) for x in cached["latencies_ms"]]
+            if cached.get("single_peak_vram_gb") is not None:
+                recorded_single_vram.append(float(cached["single_peak_vram_gb"]))
+        else:
+            partial_path = out / f".partial-{rung_name}.json"
+            partial: dict[str, Any] | None = None
+            if resume and partial_path.exists():
+                try:
+                    loaded_partial = json.loads(partial_path.read_text(encoding="utf-8"))
+                    if (
+                        loaded_partial.get("test_sample_ids") == test_sample_ids
+                        and loaded_partial.get("val_count") == len(val_rows)
+                    ):
+                        partial = loaded_partial
+                except (OSError, json.JSONDecodeError):
+                    partial = None
 
-        # Step B: Score frozen test split once using validation-fitted calibration & threshold
-        test_verdicts = [
-            score_and_explain(
-                _row_card(row),
-                evidence=test_bundles[idx] if use_rag else None,
-                backend=slm_backend,
-                adapter_name=adapter_name,
-                detector_mode=rung_name,
-                calibration=calibration,
-                thresholds=thresholds,
-            )
-            for idx, row in enumerate(test_rows)
-        ]
-        test_scores = np.array([v.score for v in test_verdicts], dtype=float)
+            if partial is not None:
+                val_diffs = np.asarray(partial["val_diffs"], dtype=np.float64)
+            else:
+                _reset_cuda_peak_memory()
+                if verbose:
+                    print(
+                        f"[v4-eval] rung={rung_name} adapter={adapter_name} calibrating on {len(val_rows)} val rows "
+                        f"(batch={eval_batch_size if use_batched_eval else 1})...",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                # Step A: Validation logit collection -> temperature calibration -> threshold selection
+                val_diffs = _collect_logit_diffs(
+                    val_rows,
+                    bundles=val_bundles if use_rag else None,
+                    backend=slm_backend,
+                    adapter_name=adapter_name,
+                    batch_size=eval_batch_size if use_batched_eval else 1,
+                )
+
+            temperature = calibrate_temperature(val_diffs, val_labels)
+            calibration = CalibrationConfig(temperature=temperature)
+            val_probs = 1.0 / (1.0 + np.exp(-np.clip(val_diffs / temperature, -40.0, 40.0)))
+            phish_threshold = evaluate.select_threshold(val_labels, val_probs)
+            thresholds = VerdictThresholds.from_phishing_threshold(phish_threshold)
+            val_metrics = evaluate.metrics_report(val_labels, val_probs, phish_threshold)
+
+            if rung_name == "rag_ft":
+                rag_ft_calibration = calibration
+                rag_ft_thresholds = thresholds
+
+            if verbose:
+                resumed_n = len(partial["scored"]) if partial is not None else 0
+                print(
+                    f"[v4-eval] rung={rung_name} val_AP={val_metrics['average_precision']:.4f} "
+                    f"val_F1={val_metrics['f1']:.4f} T={temperature:.3f} "
+                    f"thr={phish_threshold:.4f}; scoring {len(test_rows)} test rows "
+                    f"({resumed_n} resumed)...",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
+            # Step B: Score frozen test split once using validation-fitted calibration & threshold
+            scored_by_idx: dict[int, tuple[float, bool, bool]] = {}
+            single_latencies: list[float] = []
+            single_peak_vram: float | None = None
+            if partial is not None:
+                for k_str, vals in partial["scored"].items():
+                    scored_by_idx[int(k_str)] = (float(vals[0]), bool(vals[1]), bool(vals[2]))
+                single_latencies = [float(x) for x in partial.get("single_latencies", [])]
+                if partial.get("single_peak_vram_gb") is not None:
+                    single_peak_vram = float(partial["single_peak_vram_gb"])
+                    recorded_single_vram.append(single_peak_vram)
+
+            if use_batched_eval:
+                # Measure true interactive batch=1 latency & Peak VRAM on evenly-spaced rows
+                sample_n = min(20 if rung_name == "rag_ft" else 10, len(test_rows))
+                single_indices = sorted(
+                    {round(i * (len(test_rows) - 1) / max(1, sample_n - 1)) for i in range(sample_n)}
+                )
+                if not single_latencies:
+                    _reset_cuda_peak_memory()
+                    for idx in single_indices:
+                        v = score_and_explain(
+                            _row_card(test_rows[idx]),
+                            evidence=test_bundles[idx] if use_rag else None,
+                            backend=slm_backend,
+                            adapter_name=adapter_name,
+                            detector_mode=rung_name,
+                            calibration=calibration,
+                            thresholds=thresholds,
+                            max_new_tokens=160,
+                        )
+                        scored_by_idx[idx] = (float(v.score), bool(v.valid_json), bool(v.citation_faithful))
+                        single_latencies.append(v.latency_ms + (test_retrieval_ms[idx] if use_rag else 0.0))
+                    vram_gb, vram_ok = current_peak_vram_gb()
+                    if vram_ok:
+                        single_peak_vram = vram_gb
+                        recorded_single_vram.append(vram_gb)
+                    if resume:
+                        _write_partial_checkpoint(
+                            partial_path,
+                            rung_name=rung_name,
+                            val_count=len(val_rows),
+                            test_sample_ids=test_sample_ids,
+                            val_diffs=val_diffs,
+                            scored_by_idx=scored_by_idx,
+                            single_latencies=single_latencies,
+                            single_peak_vram_gb=single_peak_vram,
+                        )
+
+                if verbose:
+                    print(
+                        f"[v4-eval] rung={rung_name} interactive batch=1 sample ({len(single_latencies)} rows) "
+                        f"p95={_p95(single_latencies):.0f}ms; batch-scoring remaining rows (batch={eval_batch_size})...",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+
+                remaining_items = [
+                    (
+                        idx,
+                        build_messages(_row_card(test_rows[idx]), test_bundles[idx] if use_rag else None),
+                    )
+                    for idx in range(len(test_rows))
+                    if idx not in scored_by_idx
+                ]
+                # Length-sort batches to minimize left-padding waste
+                remaining_items.sort(key=lambda item: len(item[1][1]["content"]))
+                done_count = len(scored_by_idx)
+                assert callable(batch_fn)
+                for start in range(0, len(remaining_items), eval_batch_size):
+                    chunk = remaining_items[start : start + eval_batch_size]
+                    gens = batch_fn(
+                        [item[1] for item in chunk],
+                        adapter_name=adapter_name,
+                        max_new_tokens=160,
+                    )
+                    for (idx, _msgs), gen in zip(chunk, gens):
+                        v = parse_generation_to_verdict(
+                            gen,
+                            evidence=test_bundles[idx] if use_rag else None,
+                            detector_mode=rung_name,
+                            model_id=slm_backend.model_id,
+                            calibration=calibration,
+                            thresholds=thresholds,
+                        )
+                        scored_by_idx[idx] = (float(v.score), bool(v.valid_json), bool(v.citation_faithful))
+                    prev_bucket = done_count // 50
+                    done_count += len(chunk)
+                    if done_count // 50 > prev_bucket or done_count == len(test_rows):
+                        if resume:
+                            _write_partial_checkpoint(
+                                partial_path,
+                                rung_name=rung_name,
+                                val_count=len(val_rows),
+                                test_sample_ids=test_sample_ids,
+                                val_diffs=val_diffs,
+                                scored_by_idx=scored_by_idx,
+                                single_latencies=single_latencies,
+                                single_peak_vram_gb=single_peak_vram,
+                            )
+                        if verbose:
+                            elapsed = time.perf_counter() - rung_t0
+                            print(
+                                f"[v4-eval] rung={rung_name} test {done_count}/{len(test_rows)} ({elapsed:.1f}s elapsed)",
+                                file=sys.stderr,
+                                flush=True,
+                            )
+                rung_latencies = single_latencies
+            else:
+                rung_latencies = []
+                for idx, row in enumerate(test_rows):
+                    v = score_and_explain(
+                        _row_card(row),
+                        evidence=test_bundles[idx] if use_rag else None,
+                        backend=slm_backend,
+                        adapter_name=adapter_name,
+                        detector_mode=rung_name,
+                        calibration=calibration,
+                        thresholds=thresholds,
+                        max_new_tokens=160,
+                    )
+                    scored_by_idx[idx] = (float(v.score), bool(v.valid_json), bool(v.citation_faithful))
+                    rung_latencies.append(v.latency_ms + (test_retrieval_ms[idx] if use_rag else 0.0))
+                    if verbose and ((idx + 1) % 50 == 0 or (idx + 1) == len(test_rows)):
+                        elapsed = time.perf_counter() - rung_t0
+                        print(
+                            f"[v4-eval] rung={rung_name} test {idx + 1}/{len(test_rows)} ({elapsed:.1f}s elapsed)",
+                            file=sys.stderr,
+                            flush=True,
+                        )
+
+            test_scores = np.array([scored_by_idx[i][0] for i in range(len(test_rows))], dtype=float)
+            valid_json_flags = [scored_by_idx[i][1] for i in range(len(test_rows))]
+            faithful_flags = [scored_by_idx[i][2] for i in range(len(test_rows))]
+            if resume:
+                ckpt_payload = {
+                    "rung_name": rung_name,
+                    "val_count": len(val_rows),
+                    "test_sample_ids": test_sample_ids,
+                    "val_diffs": [float(x) for x in val_diffs],
+                    "test_scores": [float(x) for x in test_scores],
+                    "valid_json_flags": valid_json_flags,
+                    "faithful_flags": faithful_flags,
+                    "latencies_ms": rung_latencies,
+                    "single_peak_vram_gb": single_peak_vram,
+                }
+                ckpt_path.write_text(json.dumps(ckpt_payload), encoding="utf-8")
+                if partial_path.exists():
+                    partial_path.unlink()
+
         test_metrics = evaluate.metrics_report(test_labels, test_scores, phish_threshold)
         test_base_rates = benchmark.evaluate_base_rates(
             test_labels,
@@ -456,14 +672,11 @@ def run_comparison_ladder(
             sample_ids=test_sample_ids,
         )
 
-        valid_json_rates[rung_name] = float(np.mean([1.0 if v.valid_json else 0.0 for v in test_verdicts]))
+        valid_json_rates[rung_name] = float(np.mean([1.0 if ok else 0.0 for ok in valid_json_flags]))
         citation_faithfulness_rates[rung_name] = float(
-            np.mean([1.0 if v.citation_faithful else 0.0 for v in test_verdicts])
+            np.mean([1.0 if ok else 0.0 for ok in faithful_flags])
         )
-        latencies_ms[rung_name] = [
-            v.latency_ms + (test_retrieval_ms[idx] if use_rag else 0.0)
-            for idx, v in enumerate(test_verdicts)
-        ]
+        latencies_ms[rung_name] = rung_latencies
         rung_test_scores[rung_name] = test_scores
         rung_thresholds[rung_name] = phish_threshold
 
@@ -481,6 +694,16 @@ def run_comparison_ladder(
             "citation_faithfulness_rate": citation_faithfulness_rates[rung_name],
             "latency_p95_ms": _p95(latencies_ms[rung_name]),
         }
+        if verbose:
+            print(
+                f"[v4-eval] DONE rung={rung_name} test_AP={test_metrics['average_precision']:.4f} "
+                f"test_F1={test_metrics['f1']:.4f} FPR={test_metrics['false_positive_rate']:.4f} "
+                f"valid_json={valid_json_rates[rung_name]:.3f} "
+                f"faithful={citation_faithfulness_rates[rung_name]:.3f} "
+                f"p95={rungs[rung_name]['latency_p95_ms']:.0f}ms",
+                file=sys.stderr,
+                flush=True,
+            )
 
     # Paired bootstrap 95% CIs vs. Linear Baseline
     paired_vs_linear: dict[str, Any] = {}
@@ -531,6 +754,9 @@ def run_comparison_ladder(
     primary_p95_ms = _p95(latencies_ms["rag_ft"])
     if peak_vram_gb is not None:
         measured_vram = float(peak_vram_gb)
+        vram_measured = True
+    elif recorded_single_vram:
+        measured_vram = float(max(recorded_single_vram))
         vram_measured = True
     else:
         measured_vram, vram_measured = current_peak_vram_gb()
@@ -911,18 +1137,72 @@ def _parse_label(raw: Any) -> int:
     raise ValueError(f"unknown label: {raw!r}")
 
 
+def _write_partial_checkpoint(
+    partial_path: Path,
+    *,
+    rung_name: str,
+    val_count: int,
+    test_sample_ids: Sequence[str],
+    val_diffs: np.ndarray,
+    scored_by_idx: Mapping[int, tuple[float, bool, bool]],
+    single_latencies: Sequence[float],
+    single_peak_vram_gb: float | None,
+) -> None:
+    partial_path.write_text(
+        json.dumps(
+            {
+                "rung_name": rung_name,
+                "val_count": val_count,
+                "test_sample_ids": list(test_sample_ids),
+                "val_diffs": [float(x) for x in val_diffs],
+                "scored": {str(k): [v[0], v[1], v[2]] for k, v in scored_by_idx.items()},
+                "single_latencies": [float(x) for x in single_latencies],
+                "single_peak_vram_gb": single_peak_vram_gb,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _reset_cuda_peak_memory() -> None:
+    torch_mod = sys.modules.get("torch")
+    if torch_mod is not None and torch_mod.cuda.is_available():
+        torch_mod.cuda.empty_cache()
+        torch_mod.cuda.reset_peak_memory_stats()
+
+
 def _collect_logit_diffs(
     rows: Sequence[Mapping[str, Any]],
     *,
     bundles: Sequence[RetrievalBundle] | None,
     backend: SlmBackend,
     adapter_name: str,
+    batch_size: int = 1,
 ) -> np.ndarray:
+    batch_fn: Any = getattr(backend, "generate_verdicts_batch", None) if batch_size > 1 else None
+    if callable(batch_fn):
+        indexed_msgs = [
+            (idx, build_messages(_row_card(row), bundles[idx] if bundles is not None else None))
+            for idx, row in enumerate(rows)
+        ]
+        indexed_msgs.sort(key=lambda item: len(item[1][1]["content"]))
+        diffs_arr = np.empty(len(rows), dtype=np.float64)
+        for start in range(0, len(indexed_msgs), batch_size):
+            chunk = indexed_msgs[start : start + batch_size]
+            gens = batch_fn(
+                [item[1] for item in chunk],
+                adapter_name=adapter_name,
+                max_new_tokens=0,
+            )
+            for (idx, _msgs), gen in zip(chunk, gens):
+                diffs_arr[idx] = float(gen.phishing_logit) - float(gen.benign_logit)
+        return diffs_arr
+
     diffs: list[float] = []
     for idx, row in enumerate(rows):
         evidence = bundles[idx] if bundles is not None else None
         messages = build_messages(_row_card(row), evidence)
-        gen = backend.generate_verdict(messages, adapter_name=adapter_name, max_new_tokens=64)
+        gen = backend.generate_verdict(messages, adapter_name=adapter_name, max_new_tokens=0)
         diffs.append(float(gen.phishing_logit) - float(gen.benign_logit))
     return np.asarray(diffs, dtype=np.float64)
 

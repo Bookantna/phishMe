@@ -33,6 +33,7 @@ from phishme.slm.verdict import (
     VerdictThresholds,
     calibrate_temperature,
     calibrated_probability,
+    parse_generation_to_verdict,
     score_and_explain,
 )
 
@@ -62,6 +63,7 @@ __all__ = [
     "build_sft_dataset",
     "calibrate_temperature",
     "calibrated_probability",
+    "parse_generation_to_verdict",
     "score_and_explain",
     "train_lora_adapter",
 ]
