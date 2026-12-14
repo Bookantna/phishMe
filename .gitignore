@@ -42,3 +42,6 @@ runs/
 extension/dist/
 extension/.test-build-*/
 extension/.test-e2e-*/
+
+# Personal plain-English handbook
+PHISHME_V4_HANDBOOK.md

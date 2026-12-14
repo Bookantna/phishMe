@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="phishMe — Local-First Phishing Detection with Fine-Tuned SLM, RAG, and Chrome Extension">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111927" />
+      <stop offset="55%" stop-color="#132944" />
+      <stop offset="100%" stop-color="#0f3b3a" />
+    </linearGradient>
+    <linearGradient id="shield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d6fe2" />
+      <stop offset="100%" stop-color="#0f9d76" />
+    </linearGradient>
+    <linearGradient id="accent-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f9d76" />
+      <stop offset="50%" stop-color="#1d6fe2" />
+      <stop offset="78%" stop-color="#e07a12" />
+      <stop offset="100%" stop-color="#d92d4b" />
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+    </pattern>
+    <clipPath id="banner-clip">
+      <rect width="1200" height="320" rx="20" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#banner-clip)">
+  <rect width="1200" height="320" fill="url(#bg)" />
+  <rect width="1200" height="320" fill="url(#grid)" />
+  <rect x="0" y="0" width="1200" height="6" fill="url(#accent-bar)" />
+
+  <!-- Subtle geometric rings on the right (asymmetric visual anchor) -->
+  <g transform="translate(970 160)" fill="none">
+    <circle r="112" stroke="rgba(15,157,118,0.18)" stroke-width="1.5" />
+    <circle r="86" stroke="rgba(29,111,226,0.28)" stroke-width="1.5" stroke-dasharray="10 8" />
+    <circle r="58" stroke="rgba(224,122,18,0.34)" stroke-width="2" />
+    <!-- Status nodes around the ring -->
+    <circle cx="0" cy="-112" r="6" fill="#0f9d76" />
+    <circle cx="96" cy="56" r="6" fill="#1d6fe2" />
+    <circle cx="-96" cy="56" r="6" fill="#d92d4b" />
+    <circle cx="62" cy="-60" r="5" fill="#e07a12" />
+    <!-- Center shield -->
+    <g transform="translate(-34 -38)">
+      <path d="M34 4L6 15.5v21.5c0 18.2 12.1 31.4 28 36 15.9-4.6 28-17.8 28-36V15.5L34 4z" fill="url(#shield)" />
+      <path d="M24 22h13.5c6.1 0 10.5 4.2 10.5 10s-4.4 10-10.5 10H31v13h-7V22zm7 6.5v7h6.3c2.4 0 4-1.5 4-3.5s-1.6-3.5-4-3.5H31z" fill="#ffffff" />
+    </g>
+  </g>
+
+  <!-- Left-aligned product typography -->
+  <g transform="translate(64 68)">
+    <rect x="0" y="0" width="248" height="28" rx="14" fill="rgba(15,157,118,0.18)" stroke="rgba(15,157,118,0.55)" stroke-width="1" />
+    <circle cx="16" cy="14" r="4" fill="#34d399" />
+    <text x="29" y="18.5" fill="#a7f3d0" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="1.1">LOCAL-FIRST CHROME GUARD</text>
+
+    <text x="0" y="92" fill="#faf8f5" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.8">phishMe</text>
+    <text x="252" y="92" fill="#34d399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="22" font-weight="700">v4</text>
+
+    <text x="0" y="132" fill="#cbd5e1" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="500">Private phishing detection in Chrome — combining instant on-device scoring</text>
+    <text x="0" y="160" fill="#cbd5e1" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="500">with a fine-tuned 3B SLM, Dual Evidence Store RAG, and cited rationales.</text>
+
+    <!-- Feature chips -->
+    <g transform="translate(0 184)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700">
+      <rect x="0" y="0" width="166" height="30" rx="8" fill="rgba(15,157,118,0.2)" stroke="rgba(52,211,153,0.45)" />
+      <text x="14" y="19.5" fill="#6ee7b7">Qwen2.5-3B QLoRA</text>
+
+      <rect x="178" y="0" width="176" height="30" rx="8" fill="rgba(29,111,226,0.22)" stroke="rgba(96,165,250,0.45)" />
+      <text x="192" y="19.5" fill="#93c5fd">213-Brand RAG Store</text>
+
+      <rect x="366" y="0" width="154" height="30" rx="8" fill="rgba(224,122,18,0.22)" stroke="rgba(251,191,36,0.45)" />
+      <text x="380" y="19.5" fill="#fcd34d">127.0.0.1 Private</text>
+
+      <rect x="532" y="0" width="154" height="30" rx="8" fill="rgba(217,45,75,0.22)" stroke="rgba(251,113,133,0.45)" />
+      <text x="546" y="19.5" fill="#fda4af">Zero Cloud Calls</text>
+    </g>
+  </g>
+  </g>
+</svg>

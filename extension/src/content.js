@@ -92,21 +92,31 @@ function renderResult(result) {
   style.textContent = `
     :host { all: initial; color-scheme: light; }
     .warning { pointer-events: auto; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr auto;
-      align-items: start; gap: 12px; width: min(760px, calc(100vw - 24px)); margin: 12px auto;
-      border: 2px solid #f79009; border-radius: 12px; background: #fffaeb; color: #3b2f14;
-      box-shadow: 0 8px 28px rgba(16, 24, 40, .24); padding: 14px 16px;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14px; line-height: 1.45; }
-    .mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-      background: #b42318; color: white; font-weight: 800; font-size: 18px; }
-    h2 { margin: 0 0 4px; color: #7a271a; font: 700 16px/1.25 inherit; }
-    p { margin: 0; } .detail { margin-top: 4px; color: #664d03; font-size: 12px; }
-    button { min-width: 44px; min-height: 44px; border: 1px solid #d0d5dd; border-radius: 8px;
-      background: white; color: #344054; padding: 8px 12px; font: 600 13px/1.2 inherit; cursor: pointer; }
-    button:hover { background: #f9fafb; } button:focus-visible { outline: 3px solid #2e90fa; outline-offset: 2px; }
+      align-items: center; gap: 14px; width: min(780px, calc(100vw - 24px)); margin: 14px auto;
+      border: 1px solid rgba(217, 45, 75, 0.32); border-left: 5px solid #d92d4b; border-radius: 14px;
+      background: rgba(255, 245, 247, 0.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      color: #17191c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 32px -8px rgba(146, 21, 44, 0.24);
+      padding: 14px 16px;
+      font-family: "Plus Jakarta Sans", "Outfit", "Segoe UI Variable Display", system-ui, -apple-system, sans-serif;
+      font-size: 13.5px; line-height: 1.45; }
+    .mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, #d92d4b 0%, #e07a12 100%); color: #ffffff;
+      font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(217, 45, 75, 0.28); }
+    .head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 3px; }
+    h2 { margin: 0; color: #92152c; font: 800 15.5px/1.2 inherit; letter-spacing: -0.02em; }
+    .pill { padding: 2px 8px; border-radius: 999px; background: #ffe0e6; color: #92152c;
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; font-weight: 700; }
+    p { margin: 0; color: #343b46; }
+    .detail { margin-top: 4px; color: #6e7785; font-size: 11.5px; }
+    button { min-width: 44px; min-height: 40px; border: 1px solid rgba(217, 45, 75, 0.28); border-radius: 10px;
+      background: #ffffff; color: #92152c; padding: 8px 14px; font: 700 12.5px/1.2 inherit; cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease; }
+    button:hover { background: #ffe8ec; transform: translateY(-1px); }
+    button:active { transform: translateY(0) scale(0.98); }
+    button:focus-visible { outline: 3px solid #1d6fe2; outline-offset: 2px; }
     @media (max-width: 560px) { .warning { grid-template-columns: auto 1fr; }
       button { grid-column: 1 / -1; width: 100%; } }
-    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
   `;
   const warning = document.createElement("section");
   warning.className = "warning";
@@ -119,15 +129,26 @@ function renderResult(result) {
   mark.textContent = "!";
 
   const copy = document.createElement("div");
+  const headRow = document.createElement("div");
+  headRow.className = "head-row";
   const heading = document.createElement("h2");
   heading.id = "phishme-warning-title";
   heading.textContent = "Possible phishing page";
+  headRow.append(heading);
+  if (typeof result.probability === "number" && Number.isFinite(result.probability)) {
+    const scorePill = document.createElement("span");
+    scorePill.className = "pill";
+    scorePill.textContent = `${Math.round(result.probability * 100)}% risk`;
+    headRow.append(scorePill);
+  }
   const body = document.createElement("p");
-  body.textContent = "phishMe's experimental local model flagged this page. Avoid entering passwords or payment details until you verify the address.";
+  body.textContent = result.rationale
+    ? String(result.rationale).slice(0, 220)
+    : "phishMe's experimental local model flagged this page. Avoid entering passwords or payment details until you verify the address.";
   const detail = document.createElement("p");
   detail.className = "detail";
   detail.textContent = "This warning can be wrong. Chrome's built-in protections remain important.";
-  copy.append(heading, body, detail);
+  copy.append(headRow, body, detail);
 
   const dismiss = document.createElement("button");
   dismiss.type = "button";
