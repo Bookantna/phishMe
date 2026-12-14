@@ -200,11 +200,14 @@ python -m phishme v4-train \
   --output artifacts/v4/models
 
 # 5. Evaluate all four Comparison Ladder rungs under Four-Pillar V4 gates
+#    (on 8 GB GPUs, add --eval-batch-size 2 --resume for per-rung checkpointing)
 python -m phishme v4-eval \
   --splits-dir artifacts/v4/splits \
   --store-dir artifacts/v4/store \
   --artifacts-dir artifacts/v4/models \
-  --output artifacts/v4/eval
+  --output artifacts/v4/eval \
+  --eval-batch-size 2 \
+  --resume
 ```
 
 ### CLI Reference
@@ -246,6 +249,34 @@ phishMe is built around strict **local-only** privacy boundaries:
 ---
 
 ## Benchmarks
+
+### Local V4 Comparison Ladder (RTX 4060 Ti 8 GB)
+
+Measured end-to-end on a single consumer **NVIDIA GeForce RTX 4060 Ti (8 GB VRAM)** using `Qwen/Qwen2.5-3B-Instruct` (4-bit NF4 QLoRA, `r=16`, 2 epochs), CPU `BAAI/bge-small-en-v1.5`, and a Leakage-Group-disjoint slice of pinned `phreshphish/phreshphish` (`rev eabec4b`: `1,000` train [617 benign / 383 phishing], `200` validation [85 / 115], `300` frozen test [128 / 172]). All thresholds and temperatures were fitted strictly on validation.
+
+| Rung | Val AP | Test AP | Test F1 | Precision | Recall | FPR | ROC-AUC | Brier | Valid JSON | Faithful Cites |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1. `linear_baseline`** *(V3 SGD)* | `0.9563` | **`0.9667`** | `0.8635` | **`95.10%`** | `79.07%` | **`5.47%`** | **`0.9659`** | **`0.0834`** | — | — |
+| **2. `closed_book_ft`** *(QLoRA, no RAG)* | `0.9445` | `0.9513` | **`0.8858`** | `85.03%` | **`92.44%`** | `21.88%` | `0.9343` | `0.1251` | **`100.0%`** | **`100.0%`** |
+| **3. `base_rag`** *(Base SLM + RAG, no FT)* | `0.8693` | `0.8470` | `0.7613` | `79.25%` | `73.26%` | `25.78%` | `0.8093` | `0.2259` | `96.3%` | `92.0%` |
+| **4. `rag_ft`** *(QLoRA + RAFT + RAG)* | **`0.9708`** | `0.9396` | `0.8511` | `89.17%` | `81.40%` | `13.28%` | `0.9192` | `0.1311` | **`100.0%`** | **`100.0%`** |
+
+#### Four-Pillar Gate Scorecard
+
+| Pillar / Gate | Measured Result | Status |
+|---|---|---|
+| **Pillar 1 — Paired Bootstrap vs. Linear (10k resamples)** | `closed_book_ft`: ΔAP `−0.0157` `[−0.0376, +0.0073]`, ΔF1 `+0.0217` `[−0.0219, +0.0666]` · `rag_ft`: ΔAP `−0.0271` `[−0.0541, −0.0009]`, ΔF1 `−0.0124` `[−0.0655, +0.0400]` · `base_rag`: ΔAP `−0.1184` `[−0.1699, −0.0739]` | Mixed on 1k train slice |
+| **Pillar 2 — Zero-Leakage Audit & RAG Retrieval** | `0` sample / domain / Leakage-Group overlaps (`train`-only store); `100.0%` Domain-Ownership Precision; `96.0%` Case Precedent Recall@k; `74.6%` Impersonation-Candidate Precision | **PASS** |
+| **Pillar 3 — Groundedness & Prompt-Injection Defense** | `rag_ft` Valid JSON `100.0%` (`>= 99%`), Citation Faithfulness `100.0%` (`= 100%`), DOM Prompt-Injection Suite **`4 / 4` (100%)** stripped & resisted | **PASS** |
+| **Pillar 4 — Local Peak VRAM (8 GB GPU)** | **`3.315 GB`** inference peak (`<= 7.5 GB` gate; QLoRA training peaked at `4.06 GB` closed-book / `5.66 GB` RAG) | **PASS** |
+| **Pillar 4 — Interactive `rag_ft` Latency (`batch=1`)** | **`18.59 s` p95** (`143 ms` prefill; eager Python `bitsandbytes` NF4 decode on Windows WDDM vs. `<= 3.0 s` gate) | **FAIL** *(needs GGUF/`llama.cpp` backend)* |
+
+#### Honest Findings & Trade-Offs
+
+- **Linear Baseline remains strong on compact data:** On a 1,000-row training budget, L2-regularized character n-grams + DOM counts generalized cleanly (`0.9667` test AP, `5.47%` FPR, `< 5 ms` in-browser) and retained the highest precision at low simulated prevalence (`46.2%` at 5% base rate vs. `22.7%` for `rag_ft`).
+- **Naive RAG without fine-tuning (`base_rag`) hurts severely:** Adding retrieval to an untuned 3B model dropped test AP by `−11.8 pts` vs. Linear, produced overconfident logits (`T = 4.48`), broke JSON on `3.7%` of pages, and hallucinated `8.0%` of citations.
+- **QLoRA + RAFT (`rag_ft`) eliminates hallucinations and cuts false alarms vs. `closed_book_ft`:** Fine-tuning with LOGO retrieval and Retrieval Dropout improved over `base_rag` by `+9.3 pts` AP and `+9.0 pts` F1 with `100%` faithful citations, and Brand Registry ownership cut false positives by **39%** compared to `closed_book_ft` (`21.9% -> 13.3%` FPR). At a matched `13.3%` FPR, `rag_ft` achieves **higher recall than `closed_book_ft` (`81.4%` vs. `77.3%`)**.
+- **Why raw `rag_ft` test recall trailed `closed_book_ft` at validation thresholds:** Beyond the stricter threshold (`0.336` vs. `0.222`), `61%` of the phishing pages lost by `rag_ft` retrieved majority-benign precedents from the small, class-imbalanced 1,000-row store (617 benign vs. 383 phishing). An inference-only ablation on validation confirmed that Case Precedents carry real signal (`val_AP 0.9708` at `top_k=4` vs. `0.9261` with Brand Registry only) and that inference-only similarity cutoffs hurt (`0.9543` at `sim >= 0.74`, `0.9430` at `sim >= 0.78`) due to train–inference distribution shift. Scaling and class-balancing the Evidence Store (with any similarity cutoff applied at both training and inference time) and serving merged weights via `llama.cpp` GGUF Q4_K_M are the next targeted upgrades.
 
 ### Historical V3 Negative Result (Motivation for V4)
 
