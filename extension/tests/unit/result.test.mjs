@@ -25,7 +25,7 @@ test("positive labels become immutable possible-phishing results", () => {
   assert.equal(Object.isFrozen(result), true);
   assert.deepEqual(badgeForResult(result), {
     text: "!",
-    color: "#b42318",
+    color: "#d92d4b",
     title: "phishMe: possible phishing detected",
   });
 });
@@ -39,7 +39,7 @@ test("negative labels become no-signal rather than safe", () => {
   assert.doesNotMatch(JSON.stringify(result), /\bsafe\b/i);
   assert.deepEqual(badgeForResult(result), {
     text: "OK",
-    color: "#16794b",
+    color: "#0f9d76",
     title: "phishMe: no phishing signal detected",
   });
 });
@@ -55,8 +55,16 @@ test("unavailable results expose a bounded error and clear the badge", () => {
   assert.equal(result.error.length, 160);
   assert.deepEqual(badgeForResult(result), {
     text: "",
-    color: "#667085",
+    color: "#1d6fe2",
     title: "phishMe: scan unavailable",
+  });
+});
+
+test("suspicious results map to amber question badge", () => {
+  assert.deepEqual(badgeForResult({ status: "suspicious" }), {
+    text: "?",
+    color: "#e07a12",
+    title: "phishMe: suspicious signal detected",
   });
 });
 

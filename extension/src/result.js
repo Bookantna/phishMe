@@ -3,22 +3,22 @@ export const RESULT_SCHEMA = "phishme-extension-result-v1";
 const BADGES = Object.freeze({
   "possible-phishing": Object.freeze({
     text: "!",
-    color: "#b42318",
+    color: "#d92d4b",
     title: "phishMe: possible phishing detected",
   }),
   suspicious: Object.freeze({
     text: "?",
-    color: "#b54708",
+    color: "#e07a12",
     title: "phishMe: suspicious signal detected",
   }),
   "no-signal": Object.freeze({
     text: "OK",
-    color: "#16794b",
+    color: "#0f9d76",
     title: "phishMe: no phishing signal detected",
   }),
   unavailable: Object.freeze({
     text: "",
-    color: "#667085",
+    color: "#1d6fe2",
     title: "phishMe: scan unavailable",
   }),
 });

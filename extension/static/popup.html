@@ -7,47 +7,169 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body data-state="unavailable">
-  <main>
-    <p id="eyebrow">phishMe local scan</p>
-    <h1 id="status-heading">Checking this page…</h1>
-    <p id="status-detail"></p>
-    <p id="fallback-notice" hidden></p>
-    <section id="rationale-section" hidden>
-      <h2>Grounded rationale</h2>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <defs>
+            <linearGradient id="pm-shield" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#114494" />
+              <stop offset="100%" stop-color="#0f9d76" />
+            </linearGradient>
+          </defs>
+          <path d="M14 2.5L4.5 6.3v7.1c0 6.1 4.1 10.6 9.5 12.1 5.4-1.5 9.5-6 9.5-12.1V6.3L14 2.5z" fill="url(#pm-shield)" />
+          <path d="M11 8.5h4.2a3.1 3.1 0 0 1 0 6.2H13v4.8h-2V8.5zm2 2v2.2h2.1a1.1 1.1 0 0 0 0-2.2H13z" fill="#ffffff" />
+        </svg>
+        <div class="brand-copy">
+          <span class="brand-name">phishMe</span>
+          <span id="eyebrow">local page guard</span>
+        </div>
+      </div>
+      <span id="engine-pill" class="engine-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="engine-pill-label">Standby</span>
+      </span>
+    </header>
+
+    <section class="hero" aria-live="polite">
+      <div class="hero-copy">
+        <span id="state-kicker" class="state-kicker">Scanning</span>
+        <h1 id="status-heading">Checking this page…</h1>
+        <p id="page-host" class="page-host" hidden></p>
+        <p id="status-detail"></p>
+      </div>
+
+      <div class="hero-gauge" aria-hidden="true">
+        <div id="gauge-wrap" class="gauge-wrap" hidden>
+          <svg id="risk-ring" class="risk-ring" viewBox="0 0 84 84" width="78" height="78">
+            <circle class="ring-bg" cx="42" cy="42" r="34" />
+            <circle class="ring-track" cx="42" cy="42" r="34" fill="none" stroke-width="7.5" />
+            <circle id="ring-progress" class="ring-progress" cx="42" cy="42" r="34" fill="none" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="213.63" />
+          </svg>
+          <div id="gauge-readout" class="gauge-readout">
+            <span id="gauge-percent" class="gauge-percent">--</span>
+            <span class="gauge-caption">risk</span>
+          </div>
+        </div>
+        <div id="standby-emblem" class="standby-emblem">
+          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3.5L6.5 7.5v7.5c0 6.2 4.1 10.6 9.5 12.5 5.4-1.9 9.5-6.3 9.5-12.5V7.5L16 3.5z" />
+            <path d="M12.5 16h7" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <div id="scan-skeleton" class="scan-skeleton" hidden aria-hidden="true">
+      <span class="shimmer-line wide"></span>
+      <span class="shimmer-line mid"></span>
+    </div>
+
+    <div id="fallback-notice" class="fallback-notice" hidden>
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5" />
+        <path d="M10 6.8v3.8" />
+        <path d="M10 13.4h.01" />
+      </svg>
+      <span id="fallback-notice-text"></span>
+    </div>
+
+    <section id="rationale-section" class="rationale-section" hidden>
+      <div class="section-head">
+        <h2>Grounded rationale</h2>
+        <span id="cache-badge" class="cache-badge" hidden>Cached</span>
+      </div>
       <p id="rationale-text"></p>
       <ul id="citation-list" hidden></ul>
     </section>
-    <dl id="score-details" hidden>
-      <div><dt>Detector</dt><dd id="detector-value"></dd></div>
-      <div><dt>Model score</dt><dd id="score-value"></dd></div>
-      <div id="threshold-row"><dt>Warning threshold</dt><dd id="threshold-value"></dd></div>
+
+    <dl id="score-details" class="telemetry" hidden>
+      <div class="metric-wide">
+        <dt>Detector</dt>
+        <dd id="detector-value"></dd>
+      </div>
+      <div class="metric-pair">
+        <div class="metric-cell">
+          <dt>Model score</dt>
+          <dd id="score-value" class="mono"></dd>
+        </div>
+        <div id="threshold-row" class="metric-cell">
+          <dt>Warning threshold</dt>
+          <dd id="threshold-value" class="mono"></dd>
+        </div>
+      </div>
     </dl>
-    <section id="controls">
-      <label class="control-row" for="mode-select">
-        <span>Detector mode</span>
-        <select id="mode-select">
+
+    <section id="controls" class="controls">
+      <div class="mode-block">
+        <label class="field-label" for="mode-select">Detector mode</label>
+        <div id="mode-grid" class="mode-grid" role="group" aria-label="Detector mode selector">
+          <button type="button" class="mode-chip" data-mode="rag_ft" data-tone="emerald">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-title">FT + RAG</span>
+            <span class="chip-sub">V4 Primary</span>
+          </button>
+          <button type="button" class="mode-chip" data-mode="closed_book_ft" data-tone="cobalt">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-title">Closed-Book</span>
+            <span class="chip-sub">SLM Only</span>
+          </button>
+          <button type="button" class="mode-chip" data-mode="base_rag" data-tone="amber">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-title">Base + RAG</span>
+            <span class="chip-sub">Ablation</span>
+          </button>
+          <button type="button" class="mode-chip" data-mode="linear_baseline" data-tone="coral">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span class="chip-title">Linear V3</span>
+            <span class="chip-sub">On-Device</span>
+          </button>
+        </div>
+        <select id="mode-select" class="sr-select" aria-label="Detector mode">
           <option value="rag_ft">Fine-Tuned RAG Detector (V4)</option>
           <option value="closed_book_ft">Closed-Book Fine-Tuned Detector</option>
           <option value="base_rag">Base-Model RAG Detector (Ablation)</option>
           <option value="linear_baseline">Linear Baseline (V3)</option>
         </select>
+      </div>
+
+      <label class="switch-row" for="auto-scan-toggle">
+        <span class="switch-copy">
+          <span class="switch-title">Auto-scan active tab with local V4</span>
+          <span class="switch-hint">Debounced; skips background tabs to save GPU</span>
+        </span>
+        <span class="switch-control">
+          <input id="auto-scan-toggle" type="checkbox" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+        </span>
       </label>
-      <label class="checkbox-row" for="auto-scan-toggle">
-        <input id="auto-scan-toggle" type="checkbox" checked>
-        <span>Auto-scan active tab with local V4</span>
-      </label>
-      <details id="v4-config">
-        <summary>Local V4 service settings (127.0.0.1)</summary>
-        <label class="token-row" for="v4-token">
-          <span>Bearer token</span>
+
+      <details id="v4-config" class="config-drawer">
+        <summary>
+          <span>Local V4 service (127.0.0.1)</span>
+          <span id="token-state" class="token-state">Not linked</span>
+        </summary>
+        <div class="drawer-body">
+          <label class="field-label" for="v4-token">Bearer token</label>
           <input id="v4-token" type="password" autocomplete="off" placeholder="Paste token from v4-serve">
-        </label>
-        <button id="save-settings" type="button" class="secondary">Save local settings</button>
+          <p class="field-help">Stored locally in extension storage; never shared with webpages.</p>
+          <p id="settings-error" class="field-error" hidden></p>
+          <button id="save-settings" type="button" class="secondary-btn">Save local settings</button>
+        </div>
       </details>
     </section>
-    <p id="disclaimer">Experimental research model — not a substitute for Chrome Safe Browsing.</p>
-    <button id="rescan" type="button" hidden>Scan again</button>
-    <p id="rescan-status" role="status" aria-live="polite"></p>
+
+    <footer class="footer">
+      <button id="rescan" type="button" class="primary-btn" hidden>
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.3" />
+          <path d="M16.5 3.8v3.5h-3.5" />
+        </svg>
+        <span>Scan again</span>
+      </button>
+      <p id="rescan-status" role="status" aria-live="polite"></p>
+      <p id="disclaimer">Experimental research model — not a substitute for Chrome Safe Browsing.</p>
+    </footer>
   </main>
   <script src="popup.js"></script>
 </body>
