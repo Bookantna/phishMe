@@ -11,7 +11,7 @@ from scipy.optimize import minimize_scalar
 
 from phishme.dom_card import DistilledDomCard
 from phishme.rag.store import RetrievalBundle
-from phishme.slm.prompts import build_messages
+from phishme.slm.prompts import build_messages, resolve_prompt_budget
 
 VERDICT_SCHEMA = "phishme-verdict-v4"
 BENIGN_DISPLAY_LABEL = "No phishing signal detected"
@@ -179,7 +179,7 @@ def score_and_explain(
     max_new_tokens: int = 192,
 ) -> Verdict:
     """Score a DistilledDomCard via constrained verdict logits and validate its Grounded Rationale."""
-    messages = build_messages(card, evidence)
+    messages = build_messages(card, evidence, budget=resolve_prompt_budget(backend, adapter_name))
     gen = backend.generate_verdict(messages, adapter_name=adapter_name, max_new_tokens=max_new_tokens)
     return parse_generation_to_verdict(
         gen,

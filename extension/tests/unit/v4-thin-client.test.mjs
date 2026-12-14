@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { DOM_CARD_SCHEMA, extractDomCardFromDocument, validateDomCard } from "../../src/dom-card.js";
+import {
+  DOM_CARD_SCHEMA,
+  PAGE_PROFILE_KEYS,
+  buildPageProfile,
+  extractDomCardFromDocument,
+  validateDomCard,
+} from "../../src/dom-card.js";
+import { urlNumericFeatures } from "../../../web/scorer.js";
 import { createV4Client, createV4ScanCoordinator, isLoopbackEndpoint } from "../../src/v4-client.js";
 
 function makeFakeElement(tag, { attrs = {}, text = "", children = [], value = "" } = {}) {
@@ -124,6 +131,48 @@ test("extractDomCardFromDocument matches V4 schema, redacts secrets, and strips 
   const validated = validateDomCard(card);
   assert.equal(validated.schema, DOM_CARD_SCHEMA);
   assert.throws(() => validateDomCard({ ...card, html: "<html>raw</html>" }), /unexpected key/i);
+});
+
+test("extractDomCardFromDocument attaches a validated page_profile only when URL and DOM features are given", () => {
+  const doc = makeFakeDocument();
+  const href = "https://secure.paypa1-check.com/signin?session=SECRET_QUERY_999&next=home";
+  const domFeatures = {
+    html_line_count: 40,
+    largest_line_length: 300,
+    image_count: 2,
+    css_count: 1,
+    javascript_count: 3,
+    empty_ref_count: 0,
+    has_title: 1,
+    has_favicon: 0,
+    is_responsive: 1,
+    has_description: 0,
+    has_social: 0,
+    has_submit_button: 1,
+    mentions_bank: 0,
+    mentions_pay: 1,
+    mentions_crypto: 0,
+    has_copyright: 0,
+    has_password_field: 1,
+    external_form_submit: 1,
+  };
+
+  const withoutUrl = extractDomCardFromDocument(doc, href, domFeatures);
+  assert.equal(Object.hasOwn(withoutUrl, "page_profile"), false);
+
+  const card = extractDomCardFromDocument(doc, href, domFeatures, urlNumericFeatures(href));
+  assert.deepEqual(Object.keys(card.page_profile), [...PAGE_PROFILE_KEYS]);
+  assert.equal(card.page_profile.url_length, Array.from(href).length);
+  assert.equal(card.page_profile.equals_count, 2);
+  assert.ok(card.page_profile.digit_ratio > 0 && card.page_profile.digit_ratio <= 1);
+  assert.ok(!JSON.stringify(card).includes("SECRET_QUERY_999"));
+  assert.equal(validateDomCard(card), card);
+
+  assert.throws(() => validateDomCard({ ...card, page_profile: { ...card.page_profile, extra: 1 } }), /page_profile/);
+  assert.throws(() => validateDomCard({ ...card, page_profile: { ...card.page_profile, digit_ratio: 1.5 } }), /digit_ratio/);
+  const { url_length: _dropped, ...partial } = card.page_profile;
+  assert.throws(() => validateDomCard({ ...card, page_profile: partial }), /page_profile/);
+  assert.equal(buildPageProfile(urlNumericFeatures(href), { image_count: 1 }), null);
 });
 
 test("v4 client enforces loopback-only endpoints and attaches bearer token", async () => {

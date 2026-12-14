@@ -5,20 +5,48 @@ import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
 
+from phishme.data import registrable_domain
 from phishme.dom_card import DistilledDomCard
 from phishme.rag.embedder import Embedder, normalize_vectors
 
 BRAND_REGISTRY_SCHEMA = "phishme-brand-registry-v1"
 _BRAND_ID_RE = re.compile(r"^brand:[a-z0-9][a-z0-9_-]{1,62}$")
 _DOMAIN_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9-]{2,})+$")
-_WORD_SPLIT_RE = re.compile(r"[^a-z0-9]+")
+_WORD_TOKEN_RE = re.compile(r"[a-z0-9]+")
 _CONFUSABLE_MAP = str.maketrans({"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b"})
+# Single-word registry aliases that are also ordinary words ("Free shipping", "Target audience",
+# "Apple pie"). A title using one is a weak brand claim that needs corroboration to count as impersonation.
+# Multi-word aliases ("apple id", "chase bank") stay strong claims.
+_AMBIGUOUS_ALIASES = frozenset(
+    {
+        "ally", "apple", "booking", "box", "chase", "delta", "discord", "free", "grab", "ing", "kraken",
+        "ledger", "nab", "notion", "orange", "origin", "slack", "square", "steam", "stripe", "target", "ups",
+        "visa", "wise", "zoom",
+    }
+)
+# Brand stems this short only count in a host as a whole hyphen part; 5-letter stems as a part prefix;
+# only longer stems as a substring ("purchase" must not match "chase", "freelancer" must not match "free").
+_SHORT_STEM_MAX_LEN = 4
+_SUBSTRING_STEM_MIN_LEN = 6
+_DENSE_BRAND_MIN_SIMILARITY = 0.6
+# Typosquat edit distance is only meaningful for longer stems; "apple"~"ample" is one edit apart.
+_TYPOSQUAT_STEM_MIN_LEN = 6
+# Generic words that phishing and benign hosts share; never a brand stem, never compared as a typosquat.
+_GENERIC_HOST_WORDS = frozenset(
+    {
+        "account", "accounts", "app", "apps", "auth", "bank", "banking", "billing", "cloud", "help",
+        "home", "id", "info", "login", "mail", "member", "members", "mobile", "my", "online", "pay",
+        "payment", "portal", "secure", "security", "service", "services", "shop", "signin", "store",
+        "support", "update", "verify", "wallet", "web", "www",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -229,10 +257,16 @@ class BrandRegistry:
         host_labels = [lbl for lbl in host.split(".") if lbl]
         host_skeletons = [_normalize_confusable(lbl) for lbl in host_labels]
 
+        has_credential_capture = bool(
+            card.structural_flags.get("has_password_field")
+            or card.structural_flags.get("external_form_submit")
+            or "otp" in card.input_types
+        )
+
         title_blob = f"{card.title} {' '.join(card.headings)} {card.meta_description}".lower()
         full_text_blob = f"{title_blob} {card.visible_text}".lower()
-        text_tokens = set(_WORD_SPLIT_RE.findall(full_text_blob))
-        title_tokens = set(_WORD_SPLIT_RE.findall(title_blob))
+        text_tokens = set(_WORD_TOKEN_RE.findall(full_text_blob))
+        title_tokens = set(_WORD_TOKEN_RE.findall(title_blob))
         ref_domains = {
             d.lower()
             for d in (
@@ -295,7 +329,14 @@ class BrandRegistry:
                 signals.append(f"identity_cue:{cue_hits[0]}")
                 score += min(0.25, 0.12 * len(cue_hits))
 
-            if score >= 0.35:
+            # Impersonation needs the page to claim the brand's identity: the brand in its host, or an
+            # unambiguous brand name in its title/headings. Mentions, outbound links, and cues alone are
+            # normal on benign pages ("Pay with PayPal", "Follow us on Facebook") and only corroborate.
+            strong_title_claim = alias_in_title is not None and not _is_ambiguous_alias(alias_in_title)
+            weak_claim = alias_in_title is not None or alias_in_text is not None
+            claims_identity = domain_signal is not None or strong_title_claim
+            corroborated_weak_claim = weak_claim and has_credential_capture and bool(cue_hits or linked_official)
+            if claims_identity or corroborated_weak_claim:
                 matches_by_id[profile.brand_id] = BrandMatch(
                     brand_id=profile.brand_id,
                     brand_name=profile.name,
@@ -315,7 +356,7 @@ class BrandRegistry:
             order = np.argsort(-sims)
             for idx in order[: top_k * 2]:
                 sim_val = float(sims[int(idx)])
-                if sim_val < 0.45:
+                if sim_val < _DENSE_BRAND_MIN_SIMILARITY:
                     break
                 profile = self._profiles[int(idx)]
                 if profile.brand_id in matches_by_id:
@@ -363,26 +404,53 @@ def _check_host_typosquat(
     host_labels: list[str],
     host_skeletons: list[str],
 ) -> str | None:
-    candidate_stems = {d.split(".")[0] for d in profile.official_domains if len(d.split(".")[0]) >= 4}
-    for alias in profile.aliases:
-        compact = re.sub(r"[^a-z0-9]", "", alias)
-        if len(compact) >= 4:
-            candidate_stems.add(compact)
-
-    for stem in sorted(candidate_stems):
+    for stem in _profile_host_stems(profile):
         stem_skel = _normalize_confusable(stem)
         for label, skel in zip(host_labels, host_skeletons):
             if len(label) < 4:
                 continue
-            if stem_skel in skel:
+            all_parts = [part for part in skel.split("-") if part]
+            if _host_part_contains_stem(skel, all_parts, stem_skel):
                 return f"host_contains_brand:{label}->{stem}"
-            parts = [part for part in skel.split("-") if len(part) >= 4]
+            if len(stem_skel) < _TYPOSQUAT_STEM_MIN_LEN:
+                continue
+            parts = [part for part in all_parts if len(part) >= 4 and part not in _GENERIC_HOST_WORDS]
+            max_edits = 2 if len(stem_skel) >= 8 else 1
             for part in parts:
-                if abs(len(part) - len(stem_skel)) <= 2 and len(stem_skel) >= 5:
-                    dist = _bounded_levenshtein(part, stem_skel, max_dist=2)
-                    if 1 <= dist <= 2:
+                if abs(len(part) - len(stem_skel)) <= max_edits:
+                    dist = _bounded_levenshtein(part, stem_skel, max_dist=max_edits)
+                    if 1 <= dist <= max_edits:
                         return f"host_typosquat:{label}~{stem}(d={dist})"
     return None
+
+
+@lru_cache(maxsize=1024)
+def _profile_host_stems(profile: BrandProfile) -> tuple[str, ...]:
+    """Brand stems to look for in hosts: each official domain's registrable label plus compact aliases."""
+    stems: set[str] = set()
+    for domain in profile.official_domains:
+        # "accounts.google.com" contributes "google", not the generic first label "accounts".
+        label = registrable_domain(domain).split(".")[0]
+        if len(label) >= 4 and label not in _GENERIC_HOST_WORDS:
+            stems.add(label)
+    for alias in profile.aliases:
+        compact = re.sub(r"[^a-z0-9]", "", alias)
+        if len(compact) >= 4 and compact not in _GENERIC_HOST_WORDS:
+            stems.add(compact)
+    return tuple(sorted(stems))
+
+
+def _host_part_contains_stem(label_skeleton: str, parts: list[str], stem_skeleton: str) -> bool:
+    if len(stem_skeleton) >= _SUBSTRING_STEM_MIN_LEN:
+        return stem_skeleton in label_skeleton
+    if len(stem_skeleton) <= _SHORT_STEM_MAX_LEN:
+        # Very short stems ("free", "grab", "citi") must be a whole label or hyphen part.
+        return stem_skeleton in parts
+    return any(part.startswith(stem_skeleton) for part in parts)
+
+
+def _is_ambiguous_alias(alias: str) -> bool:
+    return alias.strip().lower() in _AMBIGUOUS_ALIASES
 
 
 def _find_alias_hit(profile: BrandProfile, blob: str, tokens: set[str]) -> str | None:

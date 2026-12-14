@@ -191,3 +191,62 @@ def test_js_dom_card_output_is_accepted_by_python_from_dict():
     assert py_card.headings == ("Confirm Account",)
     assert py_card.structural_flags["has_password_field"] == 1
     assert "SECRET123" not in py_card.to_prompt_text()
+
+
+def test_extract_dom_card_attaches_page_profile_and_renders_it_in_the_prompt():
+    from phishme.dom_card import PAGE_PROFILE_KEYS
+
+    card = extract_dom_card(
+        "https://login.example-shop.com/account?x=1&y=2",
+        "<html><head><title>Shop</title><link rel='icon' href='/f.ico'></head>"
+        "<body><img src='a.png'><script></script><p>Pay securely. Copyright 2026</p></body></html>",
+    )
+    assert card.page_profile is not None
+    assert tuple(card.page_profile) == PAGE_PROFILE_KEYS
+    assert card.page_profile["equals_count"] == 2
+    assert card.page_profile["image_count"] == 1
+    assert card.page_profile["has_favicon"] == 1
+    assert card.page_profile["mentions_pay"] == 1
+    assert 0.0 <= card.page_profile["digit_ratio"] <= 1.0
+
+    restored = DistilledDomCard.from_dict(card.to_dict())
+    assert restored == card
+    prompt = restored.to_prompt_text()
+    assert "page_profile: url_length=" in prompt
+    assert "has_copyright=1" in prompt
+
+
+def test_dom_card_without_page_profile_stays_valid_and_bad_profiles_are_rejected():
+    card = extract_dom_card("https://example.org/", "<html><head><title>Hi</title></head><body>x</body></html>")
+    legacy = card.to_dict()
+    del legacy["page_profile"]
+    legacy_card = DistilledDomCard.from_dict(legacy)
+    assert legacy_card.page_profile is None
+    assert "page_profile" not in legacy_card.to_dict()
+    assert "page_profile: unavailable" in legacy_card.to_prompt_text()
+
+    good = card.to_dict()["page_profile"]
+    for bad in (
+        {**good, "extra": 1},
+        {k: v for k, v in good.items() if k != "url_length"},
+        {**good, "digit_ratio": 1.5},
+        {**good, "image_count": -1},
+        {**good, "has_title": True},
+    ):
+        with pytest.raises((TypeError, ValueError)):
+            DistilledDomCard.from_dict({**legacy, "page_profile": bad})
+
+
+def test_to_prompt_text_limits_shrink_free_text_but_keep_signals():
+    words = " ".join(f"w{i}" for i in range(150))
+    card = extract_dom_card(
+        "https://example.org/",
+        f"<html><head><title>T</title><meta name='description' content='meta here'></head>"
+        f"<body><h1>A</h1><h2>B</h2><h2>C</h2><p>{words}</p></body></html>",
+    )
+    small = card.to_prompt_text(max_visible_words=5, max_headings=1, include_meta_description=False)
+    assert "visible_text: A B C w0 w1\n" in small  # visible text starts with the heading text
+    assert "headings: A\n" in small
+    assert "meta_description: none" in small
+    assert "structural_flags: is_https=1" in small
+    assert "page_profile: url_length=" in small

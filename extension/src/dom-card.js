@@ -25,6 +25,43 @@ export const STRUCTURAL_FLAG_KEYS = Object.freeze([
   "self_ref_count",
 ]);
 
+// Optional numeric Page Profile (mirrors PAGE_PROFILE_KEYS in src/phishme/dom_card.py): the Linear
+// Baseline's URL + HTML features that structural_flags does not already carry. Counts, 0/1 flags, ratios.
+export const PAGE_PROFILE_URL_KEYS = Object.freeze([
+  "url_length",
+  "domain_length",
+  "tld_length",
+  "digit_count",
+  "digit_ratio",
+  "special_ratio",
+  "obfuscated_count",
+  "query_count",
+  "equals_count",
+  "ampersand_count",
+]);
+export const PAGE_PROFILE_HTML_KEYS = Object.freeze([
+  "html_line_count",
+  "largest_line_length",
+  "image_count",
+  "css_count",
+  "javascript_count",
+  "empty_ref_count",
+  "has_title",
+  "has_favicon",
+  "is_responsive",
+  "has_description",
+  "has_social",
+  "has_submit_button",
+  "mentions_bank",
+  "mentions_pay",
+  "mentions_crypto",
+  "has_copyright",
+]);
+export const PAGE_PROFILE_KEYS = Object.freeze([...PAGE_PROFILE_URL_KEYS, ...PAGE_PROFILE_HTML_KEYS]);
+const PAGE_PROFILE_RATIO_KEYS = new Set(["digit_ratio", "special_ratio"]);
+const PAGE_PROFILE_MAX_VALUE = 10_000_000;
+const OPTIONAL_CARD_KEYS = new Set(["page_profile"]);
+
 const ALLOWED_CARD_KEYS = new Set([
   "schema",
   "url_scheme",
@@ -62,7 +99,7 @@ const SINGLE_SUFFIX_SET = new Set([
   "sa", "sg", "th", "tr", "uk", "us", "za",
 ]);
 
-export function extractDomCardFromDocument(documentRef, href, domFeatures = {}) {
+export function extractDomCardFromDocument(documentRef, href, domFeatures = {}, urlFeatures = undefined) {
   const rawUrl = String(href || "").trim();
   let parsed = null;
   try {
@@ -124,7 +161,7 @@ export function extractDomCardFromDocument(documentRef, href, domFeatures = {}) 
     self_ref_count: Math.max(0, Math.round(Number(domFeatures.self_ref_count || 0))),
   };
 
-  return Object.freeze({
+  const card = {
     schema: DOM_CARD_SCHEMA,
     url_scheme: scheme,
     url_host: host,
@@ -141,7 +178,27 @@ export function extractDomCardFromDocument(documentRef, href, domFeatures = {}) 
     external_link_domains: Object.freeze(externalLinkDomains),
     visible_text: visibleText,
     structural_flags: Object.freeze(structuralFlags),
-  });
+  };
+  const pageProfile = buildPageProfile(urlFeatures, domFeatures);
+  if (pageProfile) card.page_profile = pageProfile;
+  return Object.freeze(card);
+}
+
+// Returns null unless both the URL and DOM feature sets are present, so a partial profile is never sent.
+export function buildPageProfile(urlFeatures, domFeatures) {
+  if (!urlFeatures || typeof urlFeatures !== "object" || !domFeatures || typeof domFeatures !== "object") {
+    return null;
+  }
+  const profile = {};
+  for (const key of PAGE_PROFILE_KEYS) {
+    const source = PAGE_PROFILE_URL_KEYS.includes(key) ? urlFeatures : domFeatures;
+    const raw = Number(source[key]);
+    if (!Object.hasOwn(source, key) || !Number.isFinite(raw) || raw < 0) return null;
+    profile[key] = PAGE_PROFILE_RATIO_KEYS.has(key)
+      ? Math.round(Math.min(raw, 1) * 10000) / 10000
+      : Math.min(Math.round(raw), PAGE_PROFILE_MAX_VALUE);
+  }
+  return Object.freeze(profile);
 }
 
 export function validateDomCard(card) {
@@ -151,7 +208,9 @@ export function validateDomCard(card) {
   const keys = Object.keys(card);
   for (const key of keys) {
     if (UNSAFE_KEYS.has(key)) throw new Error(`unsafe key in Distilled DOM Card: ${key}`);
-    if (!ALLOWED_CARD_KEYS.has(key)) throw new Error(`unexpected key in Distilled DOM Card: ${key}`);
+    if (!ALLOWED_CARD_KEYS.has(key) && !OPTIONAL_CARD_KEYS.has(key)) {
+      throw new Error(`unexpected key in Distilled DOM Card: ${key}`);
+    }
   }
   for (const required of ALLOWED_CARD_KEYS) {
     if (!Object.hasOwn(card, required)) throw new Error(`missing key in Distilled DOM Card: ${required}`);
@@ -167,7 +226,25 @@ export function validateDomCard(card) {
       throw new Error(`invalid structural flag: ${flagKey}`);
     }
   }
+  if (Object.hasOwn(card, "page_profile")) validatePageProfile(card.page_profile);
   return card;
+}
+
+function validatePageProfile(profile) {
+  if (profile === null || typeof profile !== "object" || Array.isArray(profile)) {
+    throw new TypeError("page_profile must be an object");
+  }
+  const keys = Object.keys(profile);
+  if (keys.length !== PAGE_PROFILE_KEYS.length || !PAGE_PROFILE_KEYS.every((k) => Object.hasOwn(profile, k))) {
+    throw new Error("page_profile keys do not match contract");
+  }
+  for (const key of PAGE_PROFILE_KEYS) {
+    const val = profile[key];
+    const limit = PAGE_PROFILE_RATIO_KEYS.has(key) ? 1 : PAGE_PROFILE_MAX_VALUE;
+    if (typeof val !== "number" || !Number.isFinite(val) || val < 0 || val > limit) {
+      throw new Error(`invalid page_profile value: ${key}`);
+    }
+  }
 }
 
 function isHiddenElement(el) {

@@ -29,6 +29,7 @@ from phishme.slm import (
     build_sft_dataset,
     train_lora_adapter,
 )
+from phishme.slm.runtime import load_tokenizer, make_prompt_budget
 from phishme.v4_eval import (
     MockSlmBackend,
     load_phishpedia_v4_rows,
@@ -90,10 +91,33 @@ def register_v4_subcommands(subparsers: Any) -> None:
     tr.add_argument("--base-model", default=DEFAULT_BASE_MODEL, help="Hugging Face base SLM ID")
     tr.add_argument("--embedder", choices=("bge", "hashing"), default="bge", help="CPU embedder matching store")
     tr.add_argument("--retrieval-dropout", type=float, default=0.15, help="RAFT Retrieval Dropout rate")
+    tr.add_argument(
+        "--competing-evidence-rate",
+        type=float,
+        default=0.2,
+        help="share of retrieved RAG examples rebalanced to equal supporting and contradicting precedents",
+    )
+    tr.add_argument(
+        "--verdict-loss-weight",
+        type=float,
+        default=5.0,
+        help="loss weight of the scored verdict token relative to rationale tokens (prompt tokens weigh 0)",
+    )
+    tr.add_argument(
+        "--completion-token-reserve",
+        type=int,
+        default=320,
+        help="tokens reserved for the JSON answer; the prompt budget is max-seq-length minus this",
+    )
     tr.add_argument("--epochs", type=int, default=2, help="QLoRA training epochs")
     tr.add_argument("--batch-size", type=int, default=2, help="per-device QLoRA micro-batch size")
     tr.add_argument("--grad-accum", type=int, default=8, help="gradient accumulation steps")
-    tr.add_argument("--max-seq-length", type=int, default=1536, help="max QLoRA sequence length")
+    tr.add_argument(
+        "--max-seq-length",
+        type=int,
+        default=2048,
+        help="max QLoRA sequence length; prompts are shrunk to fit, answers are never truncated",
+    )
     tr.add_argument("--seed", type=int, default=42, help="training seed")
     tr.add_argument("--dry-run", action="store_true", help="export SFT datasets and train plans without GPU")
     tr.set_defaults(func=_cmd_v4_train)
@@ -304,13 +328,6 @@ def _cmd_v4_train(args: argparse.Namespace) -> None:
             else (("closed_book",) if args.mode == "closed_book" else ("rag",))
         )
         for mode in modes:
-            examples = build_sft_dataset(
-                splits["train"],
-                store=store if mode == "rag" else None,
-                mode=mode,
-                retrieval_dropout=args.retrieval_dropout if mode == "rag" else 0.0,
-                seed=args.seed,
-            )
             cfg = QloraTrainConfig(
                 output_dir=out / f"adapter-{mode.replace('_', '-')}",
                 mode=mode,
@@ -319,8 +336,23 @@ def _cmd_v4_train(args: argparse.Namespace) -> None:
                 per_device_batch_size=args.batch_size,
                 gradient_accumulation_steps=args.grad_accum,
                 max_seq_length=args.max_seq_length,
+                completion_token_reserve=args.completion_token_reserve,
+                verdict_loss_weight=args.verdict_loss_weight,
                 seed=args.seed,
                 dry_run=args.dry_run,
+            )
+            # A dry run must not need the base model tokenizer; real runs always budget prompts.
+            prompt_budget = (
+                None if args.dry_run else make_prompt_budget(load_tokenizer(args.base_model), cfg.max_prompt_tokens)
+            )
+            examples = build_sft_dataset(
+                splits["train"],
+                store=store if mode == "rag" else None,
+                mode=mode,
+                retrieval_dropout=args.retrieval_dropout if mode == "rag" else 0.0,
+                competing_evidence_rate=args.competing_evidence_rate if mode == "rag" else 0.0,
+                seed=args.seed,
+                prompt_budget=prompt_budget,
             )
             results[mode] = train_lora_adapter(examples, cfg)
 

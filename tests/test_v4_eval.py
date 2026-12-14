@@ -305,3 +305,35 @@ def test_v4_cli_end_to_end_smoke_brand_prepare_index_train_dry_run_and_eval(tmp_
         == 0
     )
     assert (eval_dir / "v4-comparison-report.json").exists()
+
+
+def test_load_v4_splits_backfills_page_profile_from_stored_linear_features(tmp_path: Path):
+    from phishme.dom_card import extract_dom_card
+    from phishme.features import NUMERIC_FEATURES
+    from phishme.v4_eval import load_v4_splits
+
+    url = "https://login.example-shop.com/account?x=1&y=2"
+    card = extract_dom_card(url, "<html><head><title>Shop</title></head><body>x</body></html>").to_dict()
+    del card["page_profile"]  # split files written before Page Profiles existed
+    features = {name: 0.0 for name in NUMERIC_FEATURES}
+    features.update({"image_count": 7.0, "has_copyright": 1.0})
+    row = {
+        "sample_id": "s1",
+        "url": url,
+        "title": "Shop",
+        "label": 0,
+        "split": "train",
+        "date": "",
+        "registrable_domain": "example-shop.com",
+        "leakage_group": "g1",
+        "dom_card": card,
+        "dom_features": features,
+    }
+    for split in ("train", "validation", "test"):
+        (tmp_path / f"{split}.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+
+    loaded = load_v4_splits(tmp_path)["train"][0]["dom_card"]
+    assert loaded.page_profile is not None
+    assert loaded.page_profile["image_count"] == 7.0
+    assert loaded.page_profile["has_copyright"] == 1.0
+    assert loaded.page_profile["equals_count"] == 2.0  # recomputed from the URL, not the zeroed feature
