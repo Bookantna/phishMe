@@ -225,3 +225,46 @@ def test_audit_zero_leakage_passes_clean_eval_and_catches_domain_or_group_overla
     assert leaky_report.passed is False
     assert leaky_report.leakage_group_overlap == 1
     assert leaky_report.domain_overlap == 1
+
+
+def test_brand_matching_requires_an_identity_claim_not_a_mention():
+    registry = BrandRegistry.load_default()
+
+    def relations(url: str, title: str, body: str = "") -> dict[str, str]:
+        card = extract_dom_card(url, f"<html><head><title>{title}</title></head><body>{body}</body></html>")
+        return {m.brand_id: m.relation for m in registry.match(card, top_k=3)}
+
+    # Single-word brand names in the title are claims (this used to never match: tokens were mis-split).
+    assert relations("https://xyz-verify.com/", "PayPal: Confirm your identity") == {
+        "brand:paypal": "impersonation_candidate"
+    }
+    assert relations("https://tracking-parcel.top/", "DHL Express") == {"brand:dhl": "impersonation_candidate"}
+    # Mentions, links, and ordinary words are not impersonation.
+    shop_body = "Pay with PayPal or Apple Pay. Follow us <a href='https://facebook.com/x'>on Facebook</a>"
+    assert relations("https://shop-sunglasses.com/", "Sunglasses Shop", shop_body) == {}
+    assert relations("https://news-site.com/", "Apple reports record earnings") == {}
+    assert relations("https://boxing-gym.com/", "Box fitness classes") == {}
+    # Host stems: no substring hits for short stems, no generic first labels of official domains.
+    assert relations("https://purchase-online.com/", "Free shipping on all orders") == {}
+    assert relations("https://freelancer-hub.com/", "Hire freelancers") == {}
+    assert relations("https://ample-store.com/", "Ample store") == {}
+    assert relations("https://accounts-login.com/", "Sign in to continue") == {}
+    assert relations("https://chaseonline-secure.com/", "Sign on") == {"brand:chase": "impersonation_candidate"}
+    # An ambiguous name plus credential capture and a brand identity cue is still caught.
+    phish_body = "Sign in with your Apple ID <form action='https://evil.net'><input type=password></form>"
+    assert relations("https://xyz-verify.com/", "Apple - Sign In", phish_body) == {
+        "brand:apple": "impersonation_candidate"
+    }
+
+
+def test_evidence_store_retrieve_skips_dense_semantic_neighbor_brands_by_default(tmp_path: Path):
+    embedder = _DeterministicTestEmbedder()
+    records = _sample_train_records()
+    query = extract_dom_card(
+        "https://sunglasses-outlet.com/",
+        "<html><head><title>Sunglasses outlet</title></head><body>Free shipping on all orders</body></html>",
+    )
+    with EvidenceStore.build(records, embedder=embedder, output_dir=tmp_path / "store") as store:
+        assert store.retrieve(query).brand_matches == ()
+        with_dense = store.retrieve(query, use_dense_brand_fallback=True)
+        assert all(m.relation == "semantic_neighbor" for m in with_dense.brand_matches)

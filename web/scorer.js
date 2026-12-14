@@ -396,7 +396,7 @@ function transformNumeric(name, raw) {
   return value ? 1 : 0;
 }
 
-function urlNumericFeatures(url) {
+export function urlNumericFeatures(url) {
   const raw = asText(url);
   const parts = splitUrl(raw);
   const host = parts.hostname.toLowerCase();

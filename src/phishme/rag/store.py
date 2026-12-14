@@ -72,7 +72,7 @@ class RetrievalBundle:
             "precedent_matches": [m.to_dict() for m in self.precedent_matches],
         }
 
-    def to_prompt_text(self) -> str:
+    def to_prompt_text(self, *, max_summary_chars: int | None = None) -> str:
         lines = ["=== RETRIEVED EVIDENCE STORE ==="]
         if not self.brand_matches and not self.precedent_matches:
             lines.append("No matching Brand Profiles or Case Precedents retrieved.")
@@ -94,9 +94,10 @@ class RetrievalBundle:
             lines.append("[Case Precedents]")
             for pm in self.precedent_matches:
                 label_name = "phishing" if pm.label == 1 else "benign"
+                summary = pm.summary if max_summary_chars is None else pm.summary[: max(0, max_summary_chars)]
                 lines.append(
                     f"- [{pm.precedent_id}] label={label_name} | domain={pm.registrable_domain} | "
-                    f"sim={pm.dense_score:.2f} | summary={pm.summary}"
+                    f"sim={pm.dense_score:.2f} | summary={summary.strip() or 'omitted'}"
                 )
 
         lines.append("=== END EVIDENCE STORE ===")
@@ -392,9 +393,14 @@ class EvidenceStore:
         allowed_splits: tuple[str, ...] = ("train",),
         top_k_brands: int = 3,
         top_k_precedents: int = 4,
-        use_dense_brand_fallback: bool = True,
+        use_dense_brand_fallback: bool = False,
     ) -> RetrievalBundle:
-        """Retrieve Brand Profiles and hybrid BM25 + FAISS Case Precedents with leakage filtering."""
+        """Retrieve Brand Profiles and hybrid BM25 + FAISS Case Precedents with leakage filtering.
+
+        The dense brand fallback is off by default: it filled empty slots with topically similar brands
+        (e.g. unrelated banks for a sunglasses shop) labelled ``domain_mismatch=true``, which reads as
+        impersonation evidence when there is none.
+        """
         brand_matches = tuple(
             self._brand_registry.match(
                 card,

@@ -1,4 +1,4 @@
-import { extractDomFeatures } from "../../web/scorer.js";
+import { extractDomFeatures, urlNumericFeatures } from "../../web/scorer.js";
 import { createPageRecord, shouldRenderWarning } from "./content-core.js";
 import { extractDomCardFromDocument } from "./dom-card.js";
 import { RESCAN_PAGE, SCAN_PAGE, SCAN_PAGE_V4 } from "./protocol.js";
@@ -54,7 +54,12 @@ function scheduleDebouncedV4Scan(record) {
 
 async function runV4Scan(record, trigger, fallbackResult) {
   try {
-    const domCard = extractDomCardFromDocument(document, location.href, record.dom);
+    const domCard = extractDomCardFromDocument(
+      document,
+      location.href,
+      record.dom,
+      urlNumericFeatures(location.href),
+    );
     const v4Result = await chrome.runtime.sendMessage({
       type: SCAN_PAGE_V4,
       record,

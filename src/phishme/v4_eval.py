@@ -18,8 +18,8 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 from phishme import benchmark, cross_dataset, evaluate, export, phishpedia, train
 from phishme.data import _sample_id, registrable_domain
-from phishme.dom_card import DistilledDomCard, extract_dom_card
-from phishme.features import NUMERIC_FEATURES, _html_features_with_status
+from phishme.dom_card import DistilledDomCard, extract_dom_card, page_profile_from_features
+from phishme.features import NUMERIC_FEATURES, _html_features_with_status, url_numeric_features
 from phishme.rag import EvidenceStore, RetrievalBundle, audit_zero_leakage
 from phishme.slm import (
     CalibrationConfig,
@@ -30,7 +30,7 @@ from phishme.slm import (
     parse_generation_to_verdict,
     score_and_explain,
 )
-from phishme.slm.prompts import build_messages
+from phishme.slm.prompts import build_messages, resolve_prompt_budget
 from phishme.slm.runtime import current_peak_vram_gb
 
 V4_COMPARISON_SCHEMA = "phishme-v4-comparison-v1"
@@ -188,7 +188,10 @@ def load_v4_splits(splits_dir: Path | str) -> dict[str, list[dict[str, Any]]]:
             if not raw_line.strip():
                 continue
             item = json.loads(raw_line)
-            item["dom_card"] = DistilledDomCard.from_dict(item["dom_card"])
+            card = DistilledDomCard.from_dict(item["dom_card"])
+            if card.page_profile is None and isinstance(item.get("dom_features"), Mapping):
+                card = _attach_page_profile(card, str(item.get("url") or ""), item["dom_features"])
+            item["dom_card"] = card
             rows.append(item)
         result[split_name] = rows
     return result
@@ -569,10 +572,15 @@ def run_comparison_ladder(
                         flush=True,
                     )
 
+                rung_budget = resolve_prompt_budget(slm_backend, adapter_name)
                 remaining_items = [
                     (
                         idx,
-                        build_messages(_row_card(test_rows[idx]), test_bundles[idx] if use_rag else None),
+                        build_messages(
+                            _row_card(test_rows[idx]),
+                            test_bundles[idx] if use_rag else None,
+                            budget=rung_budget,
+                        ),
                     )
                     for idx in range(len(test_rows))
                     if idx not in scored_by_idx
@@ -919,6 +927,9 @@ def _normalize_raw_records(records: Sequence[Mapping[str, Any]]) -> list[dict[st
             dom_feats = {name: float(v3_feats[name]) for name in NUMERIC_FEATURES}
             title = title_v3 or card.title
 
+        if card.page_profile is None:
+            card = _attach_page_profile(card, url, dom_feats)
+
         raw_family = str(row.get("family_id") or row.get("source_family_id") or "").strip()
         family_id = "" if raw_family.lower() in _MISSING_FAMILY_IDS else raw_family
 
@@ -937,6 +948,19 @@ def _normalize_raw_records(records: Sequence[Mapping[str, Any]]) -> list[dict[st
             }
         )
     return out
+
+
+def _attach_page_profile(
+    card: DistilledDomCard,
+    url: str,
+    dom_features: Mapping[str, Any],
+) -> DistilledDomCard:
+    """Backfill the Page Profile from the same features the Linear Baseline is trained on."""
+    features = {name: float(dom_features.get(name, 0.0)) for name in NUMERIC_FEATURES}
+    if url:
+        # URL features are always recomputed from the URL, exactly as features.vectorize() does.
+        features.update(url_numeric_features(url))
+    return card.with_page_profile(page_profile_from_features(features))
 
 
 def _assign_connected_leakage_groups(rows: list[dict[str, Any]]) -> None:
@@ -1180,9 +1204,10 @@ def _collect_logit_diffs(
     batch_size: int = 1,
 ) -> np.ndarray:
     batch_fn: Any = getattr(backend, "generate_verdicts_batch", None) if batch_size > 1 else None
+    budget = resolve_prompt_budget(backend, adapter_name)
     if callable(batch_fn):
         indexed_msgs = [
-            (idx, build_messages(_row_card(row), bundles[idx] if bundles is not None else None))
+            (idx, build_messages(_row_card(row), bundles[idx] if bundles is not None else None, budget=budget))
             for idx, row in enumerate(rows)
         ]
         indexed_msgs.sort(key=lambda item: len(item[1][1]["content"]))
@@ -1201,7 +1226,7 @@ def _collect_logit_diffs(
     diffs: list[float] = []
     for idx, row in enumerate(rows):
         evidence = bundles[idx] if bundles is not None else None
-        messages = build_messages(_row_card(row), evidence)
+        messages = build_messages(_row_card(row), evidence, budget=budget)
         gen = backend.generate_verdict(messages, adapter_name=adapter_name, max_new_tokens=0)
         diffs.append(float(gen.phishing_logit) - float(gen.benign_logit))
     return np.asarray(diffs, dtype=np.float64)

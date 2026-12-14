@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
@@ -40,7 +40,44 @@ STRUCTURAL_FLAG_KEYS = (
     "self_ref_count",
 )
 
-_ALLOWED_DICT_KEYS = frozenset(
+# Optional numeric Page Profile: the Linear Baseline's engineered URL + HTML features that are not already
+# carried by STRUCTURAL_FLAG_KEYS. Values are counts, 0/1 booleans, or ratios in [0, 1]; no page text.
+PAGE_PROFILE_URL_KEYS = (
+    "url_length",
+    "domain_length",
+    "tld_length",
+    "digit_count",
+    "digit_ratio",
+    "special_ratio",
+    "obfuscated_count",
+    "query_count",
+    "equals_count",
+    "ampersand_count",
+)
+PAGE_PROFILE_HTML_KEYS = (
+    "html_line_count",
+    "largest_line_length",
+    "image_count",
+    "css_count",
+    "javascript_count",
+    "empty_ref_count",
+    "has_title",
+    "has_favicon",
+    "is_responsive",
+    "has_description",
+    "has_social",
+    "has_submit_button",
+    "mentions_bank",
+    "mentions_pay",
+    "mentions_crypto",
+    "has_copyright",
+)
+PAGE_PROFILE_KEYS = PAGE_PROFILE_URL_KEYS + PAGE_PROFILE_HTML_KEYS
+PAGE_PROFILE_RATIO_KEYS = frozenset({"digit_ratio", "special_ratio"})
+_PAGE_PROFILE_MAX_VALUE = 10_000_000
+
+_OPTIONAL_DICT_KEYS = frozenset({"page_profile"})
+_REQUIRED_DICT_KEYS = frozenset(
     {
         "schema",
         "url_scheme",
@@ -60,6 +97,7 @@ _ALLOWED_DICT_KEYS = frozenset(
         "structural_flags",
     }
 )
+_ALLOWED_DICT_KEYS = _REQUIRED_DICT_KEYS | _OPTIONAL_DICT_KEYS
 
 _UNSAFE_KEYS = frozenset({"__proto__", "constructor", "prototype"})
 _HTML_PARSER = lxml_html.HTMLParser(recover=True, remove_comments=True, no_network=True)
@@ -100,9 +138,14 @@ class DistilledDomCard:
     external_link_domains: tuple[str, ...]
     visible_text: str
     structural_flags: dict[str, int]
+    page_profile: dict[str, float] | None = None
+
+    def with_page_profile(self, profile: Mapping[str, Any] | None) -> DistilledDomCard:
+        """Return a copy carrying a validated Page Profile (or none)."""
+        return replace(self, page_profile=None if profile is None else _validate_page_profile(profile))
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "schema": self.schema,
             "url_scheme": self.url_scheme,
             "url_host": self.url_host,
@@ -120,6 +163,9 @@ class DistilledDomCard:
             "visible_text": self.visible_text,
             "structural_flags": {k: int(self.structural_flags.get(k, 0)) for k in STRUCTURAL_FLAG_KEYS},
         }
+        if self.page_profile is not None:
+            payload["page_profile"] = {k: self.page_profile[k] for k in PAGE_PROFILE_KEYS}
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> DistilledDomCard:
@@ -132,7 +178,7 @@ class DistilledDomCard:
         extra = keys - _ALLOWED_DICT_KEYS
         if extra:
             raise ValueError(f"unexpected keys in Distilled DOM Card: {sorted(extra)}")
-        missing = _ALLOWED_DICT_KEYS - keys
+        missing = _REQUIRED_DICT_KEYS - keys
         if missing:
             raise ValueError(f"missing keys in Distilled DOM Card: {sorted(missing)}")
 
@@ -194,6 +240,9 @@ class DistilledDomCard:
                 MAX_VISIBLE_WORDS,
             ),
             structural_flags=flags,
+            page_profile=(
+                _validate_page_profile(payload["page_profile"]) if payload.get("page_profile") is not None else None
+            ),
         )
 
     def to_retrieval_text(self) -> str:
@@ -225,9 +274,25 @@ class DistilledDomCard:
             parts.append(f"text: {self.visible_text}")
         return "\n".join(parts)
 
-    def to_prompt_text(self) -> str:
-        """Render the bounded card inside explicit untrusted-data delimiters."""
+    def to_prompt_text(
+        self,
+        *,
+        max_visible_words: int = MAX_VISIBLE_WORDS,
+        max_visible_chars: int = MAX_TEXT_CHARS,
+        max_headings: int = MAX_HEADINGS,
+        max_link_domains: int = MAX_DOMAINS,
+        include_meta_description: bool = True,
+    ) -> str:
+        """Render the bounded card inside explicit untrusted-data delimiters.
+
+        The keyword limits only shrink the free-text fields; every structural signal is always rendered,
+        so a token budget can be met without losing the features the verdict depends on.
+        """
         flags_str = ", ".join(f"{k}={int(self.structural_flags.get(k, 0))}" for k in STRUCTURAL_FLAG_KEYS)
+        visible = _cap_words(self.visible_text, max_visible_words)[: max(0, max_visible_chars)].strip()
+        headings = self.headings[: max(0, max_headings)]
+        link_domains = self.external_link_domains[: max(0, max_link_domains)]
+        meta = self.meta_description if include_meta_description else ""
         lines = [
             UNTRUSTED_START,
             f"scheme: {self.url_scheme or 'unknown'}",
@@ -236,18 +301,64 @@ class DistilledDomCard:
             f"path: {self.url_path or '/'}",
             f"query_keys: {', '.join(self.query_keys) if self.query_keys else 'none'}",
             f"title: {self.title or 'none'}",
-            f"meta_description: {self.meta_description or 'none'}",
+            f"meta_description: {meta or 'none'}",
             f"canonical_domain: {self.canonical_domain or 'none'}",
             f"favicon_domain: {self.favicon_domain or 'none'}",
             f"form_action_domains: {', '.join(self.form_action_domains) if self.form_action_domains else 'none'}",
             f"input_types: {', '.join(self.input_types) if self.input_types else 'none'}",
-            f"headings: {' | '.join(self.headings) if self.headings else 'none'}",
-            f"external_link_domains: {', '.join(self.external_link_domains) if self.external_link_domains else 'none'}",
+            f"headings: {' | '.join(headings) if headings else 'none'}",
+            f"external_link_domains: {', '.join(link_domains) if link_domains else 'none'}",
             f"structural_flags: {flags_str}",
-            f"visible_text: {self.visible_text or 'none'}",
+            f"page_profile: {self._page_profile_text()}",
+            f"visible_text: {visible or 'none'}",
             UNTRUSTED_END,
         ]
         return "\n".join(lines)
+
+    def _page_profile_text(self) -> str:
+        if self.page_profile is None:
+            return "unavailable"
+        parts = []
+        for key in PAGE_PROFILE_KEYS:
+            value = self.page_profile[key]
+            parts.append(f"{key}={value:.2f}" if key in PAGE_PROFILE_RATIO_KEYS else f"{key}={int(value)}")
+        return ", ".join(parts)
+
+
+def page_profile_from_features(features: Mapping[str, Any]) -> dict[str, float]:
+    """Select and normalize the Page Profile from a V3 NUMERIC_FEATURES mapping (Linear Baseline features)."""
+    missing = [key for key in PAGE_PROFILE_KEYS if key not in features]
+    if missing:
+        raise ValueError(f"feature mapping is missing Page Profile keys: {missing}")
+    profile: dict[str, float] = {}
+    for key in PAGE_PROFILE_KEYS:
+        raw = float(features[key])
+        if not math.isfinite(raw) or raw < 0.0:
+            raise ValueError(f"Page Profile feature {key!r} must be finite and non-negative")
+        if key in PAGE_PROFILE_RATIO_KEYS:
+            profile[key] = round(min(raw, 1.0), 4)
+        else:
+            profile[key] = float(min(round(raw), _PAGE_PROFILE_MAX_VALUE))
+    return profile
+
+
+def _validate_page_profile(raw: Any) -> dict[str, float]:
+    if not isinstance(raw, Mapping):
+        raise TypeError("page_profile must be a mapping")
+    keys = set(raw.keys())
+    if keys & _UNSAFE_KEYS:
+        raise ValueError("unsafe keys in page_profile")
+    if keys != set(PAGE_PROFILE_KEYS):
+        raise ValueError("page_profile keys do not match contract")
+    for key in PAGE_PROFILE_KEYS:
+        value = raw[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(f"page_profile value {key!r} must be a number")
+        if not math.isfinite(value) or value < 0 or value > _PAGE_PROFILE_MAX_VALUE:
+            raise ValueError(f"page_profile value {key!r} is out of range")
+        if key in PAGE_PROFILE_RATIO_KEYS and value > 1.0:
+            raise ValueError(f"page_profile ratio {key!r} must be in [0, 1]")
+    return page_profile_from_features(raw)
 
 
 def extract_dom_card(
@@ -335,6 +446,7 @@ def extract_dom_card(
         external_link_domains=tuple(external_link_domains),
         visible_text=visible_text,
         structural_flags=flags,
+        page_profile=page_profile_from_features(v3_feats),
     )
 
 
